@@ -1,142 +1,75 @@
 package com.scrumteam.ewallet;
 
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.web.SecurityFilterChain;
 
-/**
- * Configuration principale de la sécurité de l'E-Wallet.
- *
- * Cette classe définit les autorisations d'accès,
- * les redirections après connexion et les règles
- * de gestion des sessions et de déconnexion.
- */
+/** Règles d'authentification et d'autorisation de l'application. */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
-    /**
-     * Configure les règles de sécurité HTTP.
-     *
-     * @param http Objet permettant de configurer Spring Security.
-     * @return La chaîne de filtres de sécurité.
-     */
     @Bean
-    public SecurityFilterChain securityFilterChain(
-            HttpSecurity http) throws Exception {
-
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-
-            // Configuration des autorisations d'accès.
             .authorizeHttpRequests(auth -> auth
-
-                // Pages et ressources accessibles sans connexion.
                 .requestMatchers(
-                    "/login",
-                    "/css/**",
-                    "/js/**",
-                    "/images/**"
+                    "/", "/login", "/inscription",
+                    "/css/**", "/js/**", "/img/**", "/images/**", "/favicon.ico"
                 ).permitAll()
-
-                // Routes réservées aux clients.
-                .requestMatchers("/client/**")
-                .hasRole("CLIENT")
-
-                // Routes réservées aux marchands.
-                .requestMatchers("/merchant/**")
-                .hasRole("MERCHANT")
-
-                // Routes réservées aux administrateurs.
-                .requestMatchers("/admin/**")
-                .hasRole("ADMIN")
-
-                // La console H2 reste bloquée par défaut.
-                .requestMatchers("/h2-console/**")
-                .denyAll()
-
-                // Toute autre route nécessite une connexion.
+                .requestMatchers("/client/**").hasRole("CLIENT")
+                .requestMatchers("/merchant/**").hasRole("MERCHANT")
+                .requestMatchers("/admin/**").hasRole("ADMIN")
+                .requestMatchers("/h2-console/**").denyAll()
                 .anyRequest().authenticated()
             )
-
-            // Configuration de l'authentification par formulaire.
             .formLogin(form -> form
-
-                // Redirection après une connexion réussie.
-                .successHandler(
-                    (request, response, authentication) -> {
-
-                        // Parcours des rôles de l'utilisateur.
-                        for (GrantedAuthority authority :
-                                authentication.getAuthorities()) {
-
-                            String role = authority.getAuthority();
-
-                            // Redirection du client.
-                            if (role.equals("ROLE_CLIENT")) {
-                                response.sendRedirect(
-                                    "/client/dashboard"
-                                );
-                                return;
-                            }
-
-                            // Redirection du marchand.
-                            if (role.equals("ROLE_MERCHANT")) {
-                                response.sendRedirect(
-                                    "/merchant/dashboard"
-                                );
-                                return;
-                            }
-
-                            // Redirection de l'administrateur.
-                            if (role.equals("ROLE_ADMIN")) {
-                                response.sendRedirect(
-                                    "/admin/dashboard"
-                                );
-                                return;
-                            }
-                        }
-
-                        // Aucun rôle reconnu : accès interdit.
-                        response.sendError(403);
+                .loginPage("/login")
+                .loginProcessingUrl("/login")
+                .usernameParameter("username")
+                .passwordParameter("password")
+                .failureHandler((request, response, exception) -> {
+                    if (exception instanceof DisabledException) {
+                        response.sendRedirect("/login?disabled");
+                    } else {
+                        response.sendRedirect("/login?error");
                     }
-                )
-
-                // Autorise l'accès au formulaire de connexion.
+                })
+                .successHandler((request, response, authentication) -> {
+                    for (GrantedAuthority authority : authentication.getAuthorities()) {
+                        String role = authority.getAuthority();
+                        if ("ROLE_CLIENT".equals(role)) {
+                            response.sendRedirect("/client/dashboard");
+                            return;
+                        }
+                        if ("ROLE_MERCHANT".equals(role)) {
+                            response.sendRedirect("/merchant/dashboard");
+                            return;
+                        }
+                        if ("ROLE_ADMIN".equals(role)) {
+                            response.sendRedirect("/admin/dashboard");
+                            return;
+                        }
+                    }
+                    response.sendError(403);
+                })
                 .permitAll()
             )
-
-            // Configuration de la déconnexion.
             .logout(logout -> logout
-
-                // Adresse utilisée pour se déconnecter.
                 .logoutUrl("/logout")
-
-                // Redirection après la déconnexion.
                 .logoutSuccessUrl("/login?logout")
-
-                // Destruction de la session HTTP.
                 .invalidateHttpSession(true)
-
-                // Suppression des informations d'authentification.
                 .clearAuthentication(true)
-
-                // Suppression du cookie de session.
                 .deleteCookies("JSESSIONID")
-
                 .permitAll()
             )
+            .sessionManagement(session -> session.sessionFixation().changeSessionId());
 
-            // Protection contre la fixation de session.
-            .sessionManagement(session -> session
-                .sessionFixation().changeSessionId()
-            );
-
-        // La protection CSRF reste activée par défaut.
-
-        // Construction de la configuration de sécurité.
+        // CSRF reste activé. Thymeleaf ajoute le jeton aux formulaires th:action.
         return http.build();
     }
 }

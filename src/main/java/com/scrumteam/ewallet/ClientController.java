@@ -1,68 +1,30 @@
 package com.scrumteam.ewallet;
 
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 
 import java.security.Principal;
-import java.util.Map;
-import java.util.LinkedHashMap;
 
-/**
- * Contrôleur responsable de l'espace client.
- *
- * Seuls les utilisateurs ayant le rôle CLIENT
- * peuvent accéder aux routes de ce contrôleur.
- */
-@RestController
+/** Espace web du client connecté. */
+@Controller
 @RequestMapping("/client")
 public class ClientController {
-
     private final UserService userService;
     private final WalletService walletService;
 
-    /**
-     * Injection des services nécessaires au contrôleur.
-     */
-    public ClientController(UserService userService,
-                            WalletService walletService) {
-
+    public ClientController(UserService userService, WalletService walletService) {
         this.userService = userService;
         this.walletService = walletService;
     }
 
-    /**
-     * Retourne les informations du tableau de bord
-     * du client actuellement connecté.
-     *
-     * @param principal Informations sur l'utilisateur connecté.
-     * @return Les informations du client et ses soldes.
-     */
     @GetMapping("/dashboard")
-    public Map<String, Object> dashboard(Principal principal) {
-
-        // Récupération de l'identifiant de l'utilisateur connecté.
-        String identifiant = principal.getName();
-
-        // Recherche du client dans la base de données.
-        User user = userService
-            .rechercherParIdentifiant(identifiant)
-            .orElseThrow(() -> new IllegalArgumentException(
-                "Utilisateur introuvable"
-            ));
-
-        // Préparation des informations à retourner.
-        Map<String, Object> resultat = new LinkedHashMap<>();
-
-        resultat.put("message", "Bienvenue dans votre espace client");
-        resultat.put("id", user.getId());
-        resultat.put("fullName", user.getFullName());
-        resultat.put("role", user.getRole());
-
-        // Récupération des soldes dans les différentes devises.
-        resultat.put("soldes",
-            walletService.getSoldes(user.getId()));
-
-        return resultat;
+    public String dashboard(Principal principal, Model model) {
+        User user = userService.rechercherParIdentifiant(principal.getName())
+                .orElseThrow(() -> new IllegalArgumentException("Utilisateur introuvable"));
+        model.addAttribute("nomComplet", user.getFullName());
+        model.addAttribute("soldes", walletService.getSoldes(user.getId()));
+        return "client/dashboard";
     }
 }
