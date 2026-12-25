@@ -1,64 +1,69 @@
+
 package com.scrumteam.ewallet;
 
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import java.security.Principal;
-import java.util.Map;
 import java.util.LinkedHashMap;
+import java.util.Map;
 
-/**
- * Contrôleur responsable de l'espace marchand.
- *
- * Les routes sont réservées aux utilisateurs
- * possédant le rôle MERCHANT.
- */
-@RestController
+/** Espace web du marchand connecté. */
+@Controller
 @RequestMapping("/merchant")
 public class MerchantController {
 
     private final UserService userService;
     private final WalletService walletService;
 
-    /**
-     * Injection des services par le constructeur.
-     */
     public MerchantController(UserService userService,
                               WalletService walletService) {
-
         this.userService = userService;
         this.walletService = walletService;
     }
 
     /**
-     * Retourne les informations du marchand connecté
-     * ainsi que les soldes de ses portefeuilles.
-     *
-     * @param principal Utilisateur actuellement connecté.
-     * @return Les données du tableau de bord marchand.
+     * Tableau de bord marchand avec interface Thymeleaf.
      */
     @GetMapping("/dashboard")
-    public Map<String, Object> dashboard(Principal principal) {
+    public String dashboard(Principal principal, Model model) {
 
-        // Recherche du marchand actuellement connecté.
         User user = userService
-            .rechercherParIdentifiant(principal.getName())
-            .orElseThrow(() -> new IllegalArgumentException(
-                "Marchand introuvable"
-            ));
+                .rechercherParIdentifiant(principal.getName())
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Marchand introuvable"));
 
-        // Préparation des données du tableau de bord.
+        model.addAttribute("nomComplet", user.getFullName());
+        model.addAttribute("soldes",
+                walletService.getSoldes(user.getId()));
+
+        return "merchant/dashboard";
+    }
+
+    /**
+     * API JSON conservée pour les autres modules backend.
+     */
+    @GetMapping("/api/dashboard")
+    @ResponseBody
+    public Map<String, Object> dashboardApi(Principal principal) {
+
+        User user = userService
+                .rechercherParIdentifiant(principal.getName())
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Marchand introuvable"));
+
         Map<String, Object> resultat = new LinkedHashMap<>();
 
-        resultat.put("message", "Bienvenue dans votre espace marchand");
+        resultat.put("message",
+                "Bienvenue dans votre espace marchand");
         resultat.put("id", user.getId());
         resultat.put("fullName", user.getFullName());
         resultat.put("role", user.getRole());
-
-        // Consultation des soldes du marchand.
         resultat.put("soldes",
-            walletService.getSoldes(user.getId()));
+                walletService.getSoldes(user.getId()));
 
         return resultat;
     }
