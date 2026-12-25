@@ -30,11 +30,15 @@
 <body>
 <main>
   <link rel="stylesheet" th:href="@{/css/transfert.css}">
+  <link rel="stylesheet" th:href="@{/css/premium.css}">
+  <link rel="stylesheet" th:href="@{/css/envoi.css}">
+  <script th:src="@{/js/envoi.js}" defer></script>
   <script th:src="@{/js/montants.js}" defer></script>
   <script th:src="@{/js/transfert.js}" defer></script>
 
-  <h1 class="apparait">Envoyer de l'argent</h1>
-  <p class="sous-titre apparait" style="--i:1">Vous voyez le détail des frais, de la taxe et de la conversion avant de confirmer.</p>
+  <header class="ev-hero apparait"><img th:src="@{/img/banniere-transfert.svg}" src="/img/banniere-transfert.svg" alt=""><div><h1>Envoyer de l'argent</h1>
+    <p>Vous voyez les frais, la taxe et la conversion avant de confirmer.</p></div></header>
+  <ol class="ev-pas"><li class="actif">Saisie</li><li>Confirmation</li><li>Reçu</li></ol>
 
   <!-- Valeurs lues par transfert.js. Les valeurs écrites ici servent d'exemple et sont
        remplacées par celles du serveur (attributs th:data-...). -->
@@ -156,6 +160,12 @@
       <p class="tr-pied">Aperçu à titre indicatif. Les frais, la taxe et le taux sont des paramètres de l'exercice, configurables par l'administrateur. Le montant définitif est calculé par le serveur au moment de l'envoi.</p>
     </aside>
   </div>
+
+  <section class="ev-cartes" aria-label="Comment se passe un transfert">
+    <article class="carte revele" style="transition-delay:0.0s"><img class="illu" th:src="@{/img/illu-portefeuilles.svg}" src="/img/illu-portefeuilles.svg" alt=""><h3>Choisissez les devises</h3><p>Débitez un portefeuille XAF, USD ou EUR.</p></article>
+    <article class="carte revele" style="transition-delay:0.12s"><img class="illu" th:src="@{/img/illu-calcul.svg}" src="/img/illu-calcul.svg" alt=""><h3>Vérifiez le calcul</h3><p>Frais, taxe et montant reçu sont affichés.</p></article>
+    <article class="carte revele" style="transition-delay:0.24s"><img class="illu" th:src="@{/img/illu-transfert.svg}" src="/img/illu-transfert.svg" alt=""><h3>Confirmez l’envoi</h3><p>Le serveur valide puis produit votre reçu.</p></article>
+  </section>
 
   <!-- ============ Confirmation avant l'envoi ============ -->
   <dialog class="tr-dialog" id="confirmation" aria-labelledby="c-titre">

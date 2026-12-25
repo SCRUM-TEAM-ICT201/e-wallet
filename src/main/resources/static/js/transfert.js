@@ -191,7 +191,7 @@
     dlg.close();
     bouton.disabled = true;
     bouton.textContent = 'Envoi en cours…';
-    form.submit();
+    window.animerEnvoi ? window.animerEnvoi(function () { form.submit(); }) : form.submit();
   });
 
   // Retour arrière du navigateur : on remet le formulaire à l'état normal.
