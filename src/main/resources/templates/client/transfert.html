@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<!--
+  PAGE DE TRANSFERT (espace client) : formulaire + calcul en direct + confirmation avant l'envoi.
+  Cette page ne contient AUCUN calcul officiel : le détail affiché pendant la saisie n'est qu'un
+  aperçu. Le serveur recalcule tout (BigDecimal) et reste la seule référence.
+
+  CONTRAT AVEC LE CONTRÔLEUR (à fournir par les squads backend)
+
+  GET /client/transfert  -> vue "client/transfert". Attributs du modèle :
+    soldes   Map<String, BigDecimal>   clés "XAF", "USD", "EUR"   (solde du client connecté)  [obligatoire]
+    taux     Map<String, BigDecimal>   clés "USD", "EUR"          (combien de XAF vaut 1 unité) [obligatoire]
+    pctFrais       (ex : 2.5)    pourcentage de frais        [facultatif, défaut 2.5]
+    fraisFixeXaf   (ex : 100)    frais fixes en XAF          [facultatif, défaut 100]
+    pctTaxe        (ex : 19.25)  taxe en % des frais         [facultatif, défaut 19.25]
+
+  POST /client/transfert  -> champs envoyés (noms exacts) :
+    destinataire   email ou identifiant du destinataire
+    deviseSource   XAF, USD ou EUR   (portefeuille à débiter)
+    deviseCible    XAF, USD ou EUR   (devise reçue par le destinataire)
+    montant        nombre avec un point, 2 décimales au maximum, ex : 10000 ou 2500.50
+  - En cas d'erreur : réafficher cette vue avec le texte "erreur" et les valeurs saisies
+    (destinataire, deviseSource, deviseCible, montant) + soldes et taux comme au GET.
+  - En cas de succès : rediriger vers /client/recu/{id de la transaction}.
+-->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head>
+  <title>Envoyer de l'argent · E-Wallet</title>
+</head>
+<body>
+<main>
+  <link rel="stylesheet" th:href="@{/css/transfert.css}">
+  <script th:src="@{/js/montants.js}" defer></script>
+  <script th:src="@{/js/transfert.js}" defer></script>
+
+  <h1 class="apparait">Envoyer de l'argent</h1>
+  <p class="sous-titre apparait" style="--i:1">Vous voyez le détail des frais, de la taxe et de la conversion avant de confirmer.</p>
+
+  <!-- Valeurs lues par transfert.js. Les valeurs écrites ici servent d'exemple et sont
+       remplacées par celles du serveur (attributs th:data-...). -->
+  <div id="donnees" hidden
+       data-usd-xaf="600" data-eur-xaf="650"
+       data-solde-xaf="250000" data-solde-usd="1250" data-solde-eur="0"
+       data-pct-frais="2.5" data-frais-fixe-xaf="100" data-pct-taxe="19.25"
+       th:data-usd-xaf="${taux['USD']?.toPlainString()}"
+       th:data-eur-xaf="${taux['EUR']?.toPlainString()}"
+       th:data-solde-xaf="${soldes['XAF']?.toPlainString()}"
+       th:data-solde-usd="${soldes['USD']?.toPlainString()}"
+       th:data-solde-eur="${soldes['EUR']?.toPlainString()}"
+       th:data-pct-frais="${pctFrais}"
+       th:data-frais-fixe-xaf="${fraisFixeXaf}"
+       th:data-pct-taxe="${pctTaxe}"></div>
+
+  <div class="tr-grille">
+
+    <!-- ============ Formulaire ============ -->
+    <!-- Champs d'un transfert selon la fiche de TP (FR-03) : destinataire, devise débitée,
+         devise reçue, montant. -->
+    <form class="carte tr-form apparait" style="--i:2" id="form-transfert"
+          th:action="@{/client/transfert}" method="post" aria-label="Transfert d'argent">
+
+      <p class="message-erreur" role="alert" th:if="${erreur}" th:text="${erreur}">
+        Le destinataire est introuvable.
+      </p>
+
+      <label class="etiquette" for="destinataire">Destinataire (email ou identifiant)</label>
+      <input class="champ" id="destinataire" name="destinataire" type="text"
+             placeholder="Ex : daniel" th:value="${destinataire}"
+             maxlength="120" autocomplete="off" required>
+
+      <div class="tr-deux">
+        <div>
+          <label class="etiquette" for="deviseSource">Débiter mon portefeuille</label>
+          <select class="champ" id="deviseSource" name="deviseSource" required>
+            <option value="XAF" th:selected="${deviseSource == 'XAF'}">XAF</option>
+            <option value="USD" th:selected="${deviseSource == 'USD'}">USD</option>
+            <option value="EUR" th:selected="${deviseSource == 'EUR'}">EUR</option>
+          </select>
+        </div>
+        <div>
+          <label class="etiquette" for="deviseCible">Le destinataire reçoit en</label>
+          <select class="champ" id="deviseCible" name="deviseCible" required>
+            <option value="USD" th:selected="${deviseCible == 'USD'}">USD</option>
+            <option value="EUR" th:selected="${deviseCible == 'EUR'}">EUR</option>
+            <option value="XAF" th:selected="${deviseCible == 'XAF'}">XAF</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="etiquette" for="montant">Montant à envoyer</label>
+      <div class="tr-montant">
+        <input class="champ" id="montant" name="montant" type="text" inputmode="decimal"
+               placeholder="0,00" th:value="${montant}" autocomplete="off"
+               pattern="[0-9]+([.,][0-9]{1,2})?"
+               title="Un nombre positif avec 2 décimales au maximum, par exemple 10000 ou 2500,50" required>
+        <span class="tr-suffixe" id="montant-devise" aria-hidden="true">XAF</span>
+      </div>
+      <p class="tr-aide" id="solde-hint">Le montant est celui que vous envoyez, avant frais et taxe.</p>
+      <p class="message-erreur tr-erreur-solde" id="erreur-solde" role="alert" hidden></p>
+
+      <button class="bouton tr-bouton" id="bouton-envoyer" type="submit">Vérifier et envoyer</button>
+      <p class="tr-note">Un récapitulatif vous sera montré avant l'envoi. Rien n'est débité tant que vous n'avez pas confirmé.</p>
+    </form>
+
+    <!-- ============ Calcul en direct ============ -->
+    <aside class="carte tr-panneau apparait" style="--i:3" id="panneau" aria-live="polite" aria-label="Détail du calcul">
+      <p class="tr-tete">Calcul en direct</p>
+
+      <p class="tr-recu-etiquette">Le destinataire reçoit</p>
+      <p class="tr-recu-montant" id="recu-grand">—</p>
+      <p class="tr-recu-taux" id="taux-ligne">Saisissez un montant pour lancer le calcul.</p>
+
+      <ol class="tr-etapes">
+        <li class="tr-etape" id="etape-frais">
+          <span class="tr-num" aria-hidden="true">1</span>
+          <div>
+            <p class="tr-titre">Frais de transaction</p>
+            <p class="tr-formule" id="f-frais">2,5 % du montant + 100 XAF de frais fixes</p>
+          </div>
+          <p class="tr-valeur" id="v-frais">—</p>
+        </li>
+        <li class="tr-etape" id="etape-taxe">
+          <span class="tr-num" aria-hidden="true">2</span>
+          <div>
+            <p class="tr-titre">Taxe sur les frais</p>
+            <p class="tr-formule" id="f-taxe">19,25 % des frais (hypothèse de l'exercice)</p>
+          </div>
+          <p class="tr-valeur" id="v-taxe">—</p>
+        </li>
+        <li class="tr-etape" id="etape-total">
+          <span class="tr-num" aria-hidden="true">3</span>
+          <div>
+            <p class="tr-titre">Total débité de votre compte</p>
+            <p class="tr-formule" id="f-total">Montant + frais + taxe</p>
+          </div>
+          <p class="tr-valeur" id="v-total">—</p>
+        </li>
+        <li class="tr-etape" id="etape-conv">
+          <span class="tr-num" aria-hidden="true">4</span>
+          <div>
+            <p class="tr-titre">Conversion</p>
+            <p class="tr-formule" id="f-conv">Seul le montant envoyé est converti, pas les frais</p>
+          </div>
+          <p class="tr-valeur" id="v-conv">—</p>
+        </li>
+        <li class="tr-etape" id="etape-apres">
+          <span class="tr-num" aria-hidden="true">5</span>
+          <div>
+            <p class="tr-titre">Votre solde après le transfert</p>
+            <p class="tr-formule" id="f-apres">Votre solde actuel moins le total débité</p>
+          </div>
+          <p class="tr-valeur" id="v-apres">—</p>
+        </li>
+      </ol>
+
+      <p class="tr-pied">Aperçu à titre indicatif. Les frais, la taxe et le taux sont des paramètres de l'exercice, configurables par l'administrateur. Le montant définitif est calculé par le serveur au moment de l'envoi.</p>
+    </aside>
+  </div>
+
+  <!-- ============ Confirmation avant l'envoi ============ -->
+  <dialog class="tr-dialog" id="confirmation" aria-labelledby="c-titre">
+    <h2 id="c-titre">Vérifiez avant d'envoyer</h2>
+    <dl class="tr-recap">
+      <div><dt>Destinataire</dt><dd id="c-destinataire">daniel</dd></div>
+      <div><dt>Vous envoyez</dt><dd id="c-envoye">10 000,00 XAF</dd></div>
+      <div><dt>Frais + taxe</dt><dd id="c-fraistaxe">417,375 XAF</dd></div>
+      <div class="tr-recap-fort"><dt>Total débité</dt><dd id="c-total">10 417,375 XAF</dd></div>
+      <div class="tr-recap-fort"><dt>Il reçoit</dt><dd id="c-recu">16,67 USD</dd></div>
+      <div><dt>Taux</dt><dd id="c-taux">1 USD = 600 XAF</dd></div>
+    </dl>
+    <p class="tr-note">Cette opération ne peut pas être annulée une fois confirmée.</p>
+    <div class="tr-dialog-actions">
+      <button type="button" class="bouton-secondaire" id="c-modifier">Modifier</button>
+      <button type="button" class="bouton" id="c-confirmer">Confirmer l'envoi</button>
+    </div>
+  </dialog>
+
+</main>
+</body>
+</html>

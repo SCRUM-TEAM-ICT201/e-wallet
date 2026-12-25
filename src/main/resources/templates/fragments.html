@@ -53,7 +53,10 @@
     <a class="logo" th:href="@{/}">E-Wallet</a>
 
     <nav class="menu" aria-label="Navigation principale">
-      <a th:if="${role == 'CLIENT'}" th:href="@{/client/dashboard}">Mon espace</a>
+      <th:block th:if="${role == 'CLIENT'}">
+        <a th:href="@{/client/dashboard}">Mon espace</a>
+        <a th:href="@{/client/transfert}">Envoyer</a>
+      </th:block>
       <a th:if="${role == 'MERCHANT'}" th:href="@{/merchant/dashboard}">Mon espace</a>
       <th:block th:if="${role == 'ADMIN'}">
         <a th:href="@{/admin/dashboard}">Administration</a>
