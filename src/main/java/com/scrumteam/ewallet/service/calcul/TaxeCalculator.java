@@ -1,6 +1,7 @@
 package com.scrumteam.ewallet.service.calcul;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 /** Calcule la taxe applicable aux frais de transaction. */
 public class TaxeCalculator {
@@ -18,8 +19,6 @@ public class TaxeCalculator {
 
         BigDecimal taxe = frais.multiply(TAUX_TAXE);
 
-        return taxe.setScale(2, java.math.RoundingMode.HALF_UP);
-            }
-
+        return taxe.setScale(2, RoundingMode.HALF_UP);
     }
 }

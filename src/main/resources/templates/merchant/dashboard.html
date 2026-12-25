@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>Espace marchand · E-Wallet</title></head>
+<body>
+<main>
+  <h1>Bienvenue, <span th:text="${nomComplet}">Marchand</span></h1>
+  <p class="sous-titre">Votre espace marchand E-Wallet.</p>
+  <section class="grille">
+    <article class="carte" th:each="solde : ${soldes}">
+      <div class="solde-devise" th:text="${solde.key}">XAF</div>
+      <div class="solde-montant" th:text="${#numbers.formatDecimal(solde.value, 1, 'COMMA', 2, 'POINT')}">0,00</div>
+    </article>
+  </section>
+  <section class="carte">
+    <h2>Activité marchande</h2>
+    <p>Les paiements et commissions seront raccordés au module marchand.</p>
+  </section>
+</main>
+</body>
+</html>

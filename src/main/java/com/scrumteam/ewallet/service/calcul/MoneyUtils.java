@@ -2,7 +2,9 @@ package com.scrumteam.ewallet.service.calcul;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import com.scrumteam.ewallet.model.Currency;
+import java.util.Objects;
+
+import com.scrumteam.ewallet.Currency;
 
 /** Règles communes de précision et d'arrondi des montants. */
 public final class MoneyUtils {
@@ -14,13 +16,30 @@ public final class MoneyUtils {
         // Classe utilitaire : pas d'instance.
     }
 
-    /** Arrondit un montant selon le nombre de décimales de la devise. */
+    /**
+     * Arrondit un montant selon le nombre de décimales de la devise.
+     */
     public static BigDecimal arrondir(BigDecimal montant, Currency devise) {
-        throw new UnsupportedOperationException("À implémenter par A3");
+
+        Objects.requireNonNull(montant, "Le montant ne peut pas être null.");
+        Objects.requireNonNull(devise, "La devise ne peut pas être null.");
+
+        return montant.setScale(
+                devise.getFractionDigits(),
+                ROUNDING_MODE
+        );
     }
 
-    /** Arrondit une valeur intermédiaire à la précision commune de calcul. */
+    /**
+     * Arrondit une valeur intermédiaire à 10 décimales.
+     */
     public static BigDecimal arrondirCalcul(BigDecimal montant) {
-        throw new UnsupportedOperationException("À implémenter par A3");
+
+        Objects.requireNonNull(montant, "Le montant ne peut pas être null.");
+
+        return montant.setScale(
+                CALCULATION_SCALE,
+                ROUNDING_MODE
+        );
     }
 }

@@ -1,7 +1,7 @@
 package com.scrumteam.ewallet.service.calcul;
 
 import java.math.BigDecimal;
-import com.scrumteam.ewallet.model.Currency;
+import com.scrumteam.ewallet.Currency;
 
 /** Convertit un montant entre deux devises à partir d'un taux exprimé en XAF. */
 public class CurrencyConversionService {
