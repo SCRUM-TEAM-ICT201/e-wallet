@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Objects;
 
-import com.scrumteam.ewallet.model.Currency;
+import com.scrumteam.ewallet.Currency;
 
 /** Règles communes de précision et d'arrondi des montants. */
 public final class MoneyUtils {

@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 
 import org.junit.jupiter.api.Test;
 
-import com.scrumteam.ewallet.model.Currency;
+import com.scrumteam.ewallet.Currency;
 
 import static org.junit.jupiter.api.Assertions.*;
 

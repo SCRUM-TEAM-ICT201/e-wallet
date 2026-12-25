@@ -4,7 +4,7 @@ package com.scrumteam.ewallet.service.calcul;
 import java.math.BigDecimal;
 import java.util.Objects;
 
-import com.scrumteam.ewallet.model.Currency;
+import com.scrumteam.ewallet.Currency;
 
 /** Calcule les frais proportionnels et fixes d'une transaction. */
 public class FraisCalculator {
