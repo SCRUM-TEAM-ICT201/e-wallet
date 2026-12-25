@@ -29,7 +29,7 @@
         Le lien « Créer un compte » mène à la page d'inscription (client uniquement).
       -->
       <form class="lg-form"
-            th:classappend="${param.error or param.disabled} ? 'lg-secoue'"
+            th:classappend="${param.error != null or param.disabled != null} ? 'lg-secoue'"
             th:action="@{/login}" method="post" aria-label="Connexion">
 
         <h1>Connexion</h1>
