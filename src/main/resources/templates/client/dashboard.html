@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>Mon espace client · E-Wallet</title></head>
+<body>
+<main>
+  <h1>Bienvenue, <span th:text="${nomComplet}">Client</span></h1>
+  <p class="sous-titre">Voici les soldes de vos portefeuilles.</p>
+  <section class="grille">
+    <article class="carte" th:each="solde : ${soldes}">
+      <div class="solde-devise" th:text="${solde.key}">XAF</div>
+      <div class="solde-montant" th:text="${#numbers.formatDecimal(solde.value, 1, 'COMMA', 2, 'POINT')}">0,00</div>
+    </article>
+  </section>
+  <section class="carte">
+    <h2>Mes opérations</h2>
+    <p>Les fonctionnalités de transfert et d'historique seront raccordées dans leur module respectif.</p>
+  </section>
+</main>
+</body>
+</html>

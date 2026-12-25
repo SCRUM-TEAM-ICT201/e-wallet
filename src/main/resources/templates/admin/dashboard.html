@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>Administration · E-Wallet</title></head>
+<body>
+<main>
+  <h1>Administration</h1>
+  <p class="sous-titre">Bienvenue, <span th:text="${nomComplet}">Administrateur</span>. Vue générale des comptes.</p>
+  <section class="grille">
+    <article class="carte"><div class="solde-devise">Utilisateurs</div><div class="solde-montant" th:text="${totalUtilisateurs}">0</div></article>
+    <article class="carte"><div class="solde-devise">Clients</div><div class="solde-montant" th:text="${nombreClients}">0</div></article>
+    <article class="carte"><div class="solde-devise">Marchands</div><div class="solde-montant" th:text="${nombreMarchands}">0</div></article>
+    <article class="carte"><div class="solde-devise">Administrateurs</div><div class="solde-montant" th:text="${nombreAdmins}">0</div></article>
+    <article class="carte"><div class="solde-devise">Comptes actifs</div><div class="solde-montant" th:text="${nombreActifs}">0</div></article>
+    <article class="carte"><div class="solde-devise">Comptes inactifs</div><div class="solde-montant" th:text="${nombreInactifs}">0</div></article>
+  </section>
+  <section class="carte">
+    <h2>Comptes enregistrés</h2>
+    <div style="overflow-x:auto">
+      <table class="tableau">
+        <thead><tr><th>Nom</th><th>Identifiant</th><th>Rôle</th><th>Statut</th><th>Création</th></tr></thead>
+        <tbody>
+          <tr th:each="compte : ${utilisateurs}">
+            <td th:text="${compte.fullName}">Nom</td>
+            <td th:text="${compte.emailOrUsername}">identifiant</td>
+            <td th:text="${compte.role}">CLIENT</td>
+            <td th:text="${compte.status}">ACTIVE</td>
+            <td th:text="${compte.createdAt}">date</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>
