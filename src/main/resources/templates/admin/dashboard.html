@@ -1,53 +1,227 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: layout(~{::title}, ~{::main})}">
-<head><title>Administration · E-Wallet</title></head>
+
+<head>
+    <title>Administration · E-Wallet</title>
+</head>
+
 <body>
-<main>
-  <h1>Administration</h1>
-  <p class="sous-titre">Bienvenue, <span th:text="${nomComplet}">Administrateur</span>. Vue générale des comptes.</p>
-  <section class="grille">
-    <article class="carte"><div class="solde-devise">Utilisateurs</div><div class="solde-montant" th:text="${totalUtilisateurs}">0</div></article>
-    <article class="carte"><div class="solde-devise">Clients</div><div class="solde-montant" th:text="${nombreClients}">0</div></article>
-    <article class="carte"><div class="solde-devise">Marchands</div><div class="solde-montant" th:text="${nombreMarchands}">0</div></article>
-    <article class="carte"><div class="solde-devise">Administrateurs</div><div class="solde-montant" th:text="${nombreAdmins}">0</div></article>
-    <article class="carte"><div class="solde-devise">Comptes actifs</div><div class="solde-montant" th:text="${nombreActifs}">0</div></article>
-    <article class="carte"><div class="solde-devise">Comptes inactifs</div><div class="solde-montant" th:text="${nombreInactifs}">0</div></article>
-  </section>
-  <section class="carte">
-    <h2>Comptes enregistrés</h2>
-    <div style="overflow-x:auto">
-      <table class="tableau">
-        <thead><tr><th>Nom</th><th>Identifiant</th><th>Rôle</th><th>Statut</th><th>Création</th></tr></thead>
-        <tbody>
-          <tr th:each="compte : ${utilisateurs}">
-            <td th:text="${compte.fullName}">Nom</td>
-            <td th:text="${compte.emailOrUsername}">identifiant</td>
-            <td th:text="${compte.role}">CLIENT</td>
-            <td th:text="${compte.status}">ACTIVE</td>
-            <td th:text="${compte.createdAt}">date</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-  <!-- Accès à la gestion des demandes de recharge -->
-  <section class="carte">
+<main class="admin-dashboard">
 
-    <h2>Gestion des recharges</h2>
+    <!-- En-tête -->
+    <h1>Tableau de bord administrateur</h1>
 
-    <p>
-        Consultez les demandes de recharge des clients,
-        approuvez-les ou refusez-les.
+    <p class="introduction">
+        Bienvenue,
+        <strong th:text="${nomComplet}">Administrateur</strong>.
+        Suivez l'activité de votre plateforme et consultez les opérations récentes.
     </p>
 
-    <div style="margin-top:20px">
-        <a class="bouton"
-           th:href="@{/admin/recharges}">
-            Gérer les demandes de recharge
-        </a>
-    </div>
-  </section>
+    <!-- 1. Statistiques générales -->
+    <section>
+        <h2 class="section-titre">Vue générale</h2>
+
+        <div class="grille">
+
+            <article class="carte statistique apparait">
+                <div class="solde-devise">Utilisateurs</div>
+                <div class="solde-montant" th:text="${totalUtilisateurs}">0</div>
+            </article>
+
+            <article class="carte statistique apparait" style="--i:1">
+                <div class="solde-devise">Clients</div>
+                <div class="solde-montant" th:text="${nombreClients}">0</div>
+            </article>
+
+            <article class="carte statistique apparait" style="--i:2">
+                <div class="solde-devise">Marchands</div>
+                <div class="solde-montant" th:text="${nombreMarchands}">0</div>
+            </article>
+
+            <article class="carte statistique apparait" style="--i:3">
+                <div class="solde-devise">Administrateurs</div>
+                <div class="solde-montant" th:text="${nombreAdmins}">0</div>
+            </article>
+
+            <article class="carte statistique apparait" style="--i:4">
+                <div class="solde-devise">Comptes actifs</div>
+                <div class="solde-montant" th:text="${nombreActifs}">0</div>
+            </article>
+
+            <article class="carte statistique apparait" style="--i:5">
+                <div class="solde-devise">Comptes inactifs</div>
+                <div class="solde-montant" th:text="${nombreInactifs}">0</div>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- 2. Situation des portefeuilles -->
+    <section>
+        <h2 class="section-titre">Situation des portefeuilles</h2>
+
+        <div class="grille grille-portefeuilles">
+
+            <article class="carte statistique">
+                <div class="solde-devise">Portefeuilles enregistrés</div>
+                <div class="solde-montant" th:text="${totalPortefeuilles}">0</div>
+            </article>
+
+            <article class="carte statistique">
+                <div class="solde-devise">Solde global · XAF</div>
+                <div class="solde-montant"
+                     th:text="${#numbers.formatDecimal(soldesParDevise[T(com.scrumteam.ewallet.Currency).XAF], 1, 0)}">
+                    0
+                </div>
+            </article>
+
+            <article class="carte statistique">
+                <div class="solde-devise">Solde global · USD</div>
+                <div class="solde-montant"
+                     th:text="${#numbers.formatDecimal(soldesParDevise[T(com.scrumteam.ewallet.Currency).USD], 1, 2)}">
+                    0.00
+                </div>
+            </article>
+
+            <article class="carte statistique">
+                <div class="solde-devise">Solde global · EUR</div>
+                <div class="solde-montant"
+                     th:text="${#numbers.formatDecimal(soldesParDevise[T(com.scrumteam.ewallet.Currency).EUR], 1, 2)}">
+                    0.00
+                </div>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- 3. Suivi des recharges -->
+    <section>
+        <h2 class="section-titre">Suivi des recharges</h2>
+
+        <div class="grille grille-recharges">
+
+            <article class="carte statistique">
+                <div class="solde-devise">En attente</div>
+                <div class="solde-montant" th:text="${rechargesEnAttente}">0</div>
+            </article>
+
+            <article class="carte statistique">
+                <div class="solde-devise">Approuvées</div>
+                <div class="solde-montant" th:text="${rechargesApprouvees}">0</div>
+            </article>
+
+            <article class="carte statistique">
+                <div class="solde-devise">Refusées</div>
+                <div class="solde-montant" th:text="${rechargesRefusees}">0</div>
+            </article>
+
+        </div>
+
+        <article class="carte">
+            <h3>Gestion des demandes de recharge</h3>
+
+            <p class="introduction">
+                Consultez les demandes des clients et prenez les décisions nécessaires.
+            </p>
+
+            <div class="zone-action">
+                <a class="bouton" th:href="@{/admin/recharges}">
+                    Gérer les recharges
+                </a>
+            </div>
+        </article>
+    </section>
+
+    <!-- 4. Dernières demandes de recharge -->
+    <section class="carte">
+        <h2 class="section-titre">Dernières demandes de recharge</h2>
+
+        <div class="tableau-conteneur">
+            <table class="tableau">
+
+                <thead>
+                <tr>
+                    <th>Client</th>
+                    <th>Montant</th>
+                    <th>Devise</th>
+                    <th>Statut</th>
+                    <th>Date</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="demande : ${demandesRecentes}">
+                    <td th:text="${demande.wallet.user.fullName}">Client</td>
+
+                    <td th:text="${demande.amount}">0</td>
+
+                    <td>
+                        <span class="pastille"
+                              th:text="${demande.wallet.currency}">XAF</span>
+                    </td>
+
+                    <td>
+                        <span class="statut"
+                              th:classappend="${demande.status.name() == 'EN_ATTENTE' ? ' statut-attente' : (demande.status.name() == 'APPROUVEE' ? ' statut-approuve' : ' statut-refuse')}"
+                              th:text="${demande.status}">
+                            EN_ATTENTE
+                        </span>
+                    </td>
+
+                    <td th:text="${demande.createdAt}">Date</td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(demandesRecentes)}">
+                    <td colspan="5" class="carte-vide">
+                        Aucune demande de recharge pour le moment.
+                    </td>
+                </tr>
+
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- 5. Comptes enregistrés -->
+    <section class="carte">
+        <h2 class="section-titre">Comptes enregistrés</h2>
+
+        <div class="tableau-conteneur">
+            <table class="tableau">
+
+                <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Identifiant</th>
+                    <th>Rôle</th>
+                    <th>Statut</th>
+                    <th>Date de création</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="compte : ${utilisateurs}">
+                    <td th:text="${compte.fullName}">Nom</td>
+                    <td th:text="${compte.emailOrUsername}">Identifiant</td>
+                    <td th:text="${compte.role}">CLIENT</td>
+                    <td th:text="${compte.status}">ACTIVE</td>
+                    <td th:text="${compte.createdAt}">Date</td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(utilisateurs)}">
+                    <td colspan="5" class="carte-vide">
+                        Aucun compte enregistré.
+                    </td>
+                </tr>
+
+                </tbody>
+            </table>
+        </div>
+    </section>
+
 </main>
 </body>
 </html>

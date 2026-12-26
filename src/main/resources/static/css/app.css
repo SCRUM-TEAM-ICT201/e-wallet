@@ -470,3 +470,98 @@ h1, h2, h3 { letter-spacing: -.02em; }
   .fond .piece { display: none; }
   .js .revele { opacity: 1; transform: none; }
 }
+
+/* ===================== DASHBOARD ADMIN ===================== */
+
+.admin-dashboard section {
+    margin-bottom: 30px;
+}
+
+.admin-dashboard .section-titre {
+    margin-bottom: 16px;
+    font-size: 21px;
+}
+
+.admin-dashboard .carte {
+    transition: border-color .2s, transform .2s;
+}
+
+.admin-dashboard .carte:hover {
+    border-color: var(--bordure-vive);
+}
+
+.admin-dashboard .statistique {
+    min-height: 125px;
+}
+
+.admin-dashboard .statistique .solde-montant {
+    font-size: 32px;
+}
+
+.admin-dashboard .grille-portefeuilles {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+.admin-dashboard .grille-recharges {
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+
+.admin-dashboard .tableau-conteneur {
+    overflow-x: auto;
+}
+
+.admin-dashboard .tableau {
+    min-width: 650px;
+}
+
+.admin-dashboard .statut {
+    display: inline-block;
+    padding: 5px 10px;
+    border: 1px solid var(--bordure-vive);
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.admin-dashboard .statut-attente {
+    color: var(--texte-doux);
+}
+
+.admin-dashboard .statut-approuve {
+    color: var(--vert-texte);
+    background: var(--succes-fond);
+    border-color: var(--succes-bord);
+}
+
+.admin-dashboard .statut-refuse {
+    color: var(--erreur-texte);
+    background: var(--erreur-fond);
+    border-color: var(--erreur-bord);
+}
+
+.admin-dashboard .zone-action {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.admin-dashboard .introduction {
+    max-width: 700px;
+    margin-bottom: 30px;
+    color: var(--texte-doux);
+    line-height: 1.6;
+}
+
+.admin-dashboard .carte-vide {
+    padding: 24px 12px;
+    text-align: center;
+    color: var(--texte-doux);
+}
+
+@media (max-width: 640px) {
+    .admin-dashboard .statistique .solde-montant {
+        font-size: 26px;
+    }
+}

@@ -1,13 +1,15 @@
 package com.scrumteam.ewallet;
 
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
-import jakarta.persistence.LockModeType;
+
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import jakarta.persistence.LockModeType;
 
 /**
  * Accès aux portefeuilles. Spring Data JPA génère automatiquement les requêtes à partir des noms de méthodes.
@@ -49,4 +51,14 @@ public interface WalletRepository extends JpaRepository<Wallet, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT w FROM Wallet w WHERE w.id = :id")
     Optional<Wallet> findByIdForUpdate(@Param("id") Long id);
+
+    // Calculer le solde total pour une devise.
+    @Query("""
+        SELECT COALESCE(SUM(w.balance), 0)
+        FROM Wallet w
+        WHERE w.currency = :currency
+        """)
+    java.math.BigDecimal calculerSoldeTotalParDevise(
+        @Param("currency") Currency currency
+    );
 }
