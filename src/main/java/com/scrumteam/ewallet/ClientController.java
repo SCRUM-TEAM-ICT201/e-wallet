@@ -55,14 +55,24 @@ public class ClientController {
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Utilisateur introuvable"));
 
+        Map<Currency, BigDecimal> soldesOriginaux =
+                walletService.getSoldes(user.getId());
+
+        Map<String, BigDecimal> soldes = new LinkedHashMap<>();
+
+        for (Currency devise : Currency.values()) {
+            soldes.put(
+                    devise.name(),
+                    soldesOriginaux.getOrDefault(devise, BigDecimal.ZERO)
+            );
+        }
+
         Map<String, BigDecimal> taux = new LinkedHashMap<>();
         taux.put("USD", new BigDecimal("600"));
         taux.put("EUR", new BigDecimal("650"));
 
-        model.addAttribute("soldes",
-                walletService.getSoldes(user.getId()));
+        model.addAttribute("soldes", soldes);
         model.addAttribute("taux", taux);
-
         model.addAttribute("pctFrais", new BigDecimal("2.5"));
         model.addAttribute("fraisFixeXaf", new BigDecimal("100"));
         model.addAttribute("pctTaxe", new BigDecimal("19.25"));
