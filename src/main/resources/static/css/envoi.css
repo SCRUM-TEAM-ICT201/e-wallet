@@ -46,3 +46,14 @@
 .rc-vide{text-align:center}.rc-vide .bouton{display:inline-block;margin-top:16px}
 .ev-hero{background:#0c0c0c}.menu a[aria-current="page"]{color:var(--texte);border-bottom:2px solid var(--vert)}
 @media(max-width:600px){.ev-hero>img{opacity:.35}}
+
+/* Flux des étapes : gris, en cours, puis coché */
+.tr-etape::before{background-image:linear-gradient(var(--vert),var(--vert));background-repeat:no-repeat;background-size:100% 0;transition:background-size .5s}
+.tr-etape.on::before{background-size:100% 100%}
+.tr-etape.en-cours{opacity:1}
+.tr-etape.en-cours .tr-num{border-color:var(--vert);animation:ev-onde .9s infinite}
+.tr-etape.on .tr-num{font-size:0}
+.tr-etape.on .tr-num::after{content:"✓";font-size:1rem;animation:ev-pop .35s both}
+.tr-etape--alerte.on .tr-num::after{content:"!"}
+@keyframes ev-onde{from{box-shadow:0 0 0 0 rgba(16,185,129,.6)}to{box-shadow:0 0 0 12px rgba(16,185,129,0)}}
+@media(prefers-reduced-motion:reduce){.tr-etape::before{transition:none}.tr-etape .tr-num,.tr-etape .tr-num::after{animation:none!important}}
