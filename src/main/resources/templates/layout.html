@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<!--
+  LAYOUT COMMUN DES PAGES CONNECTÉES (à réutiliser par D2 et D3).
+
+  Dans une page, on écrit ceci :
+
+  <html xmlns:th="http://www.thymeleaf.org"
+        th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+  <head>
+    <title>Mon tableau de bord</title>
+  </head>
+  <body>
+    <main>
+      <h1>Mon titre</h1>
+      <div class="grille"> ... des <div class="carte solde apparait"> ... </div> ... </div>
+    </main>
+  </body>
+  </html>
+
+  Le <title> et le <main> de la page sont insérés dans le layout.
+  Les classes disponibles (.carte, .grille, .solde, .bouton, .champ, .tableau...) sont listées
+  en haut de static/css/app.css. N'écrivez jamais de couleur en dur : utilisez les variables CSS,
+  sinon la page ne suivra pas le changement de thème (sombre / clair).
+
+  Le menu s'adapte au rôle : il lit les variables "role" et "utilisateur" fournies par un
+  @ControllerAdvice de la Squad B. Chaque rôle ne voit que les liens de son propre espace.
+-->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(titre, contenu)">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:replace="${titre}">E-Wallet</title>
+  <script th:src="@{/js/theme-init.js}"></script>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <script th:src="@{/js/ui.js}" defer></script>
+</head>
+<body>
+
+  <!-- Fond et navigation communs (voir fragments.html) -->
+  <div th:replace="~{fragments :: fond}"></div>
+  <header th:replace="~{fragments :: navApp}"></header>
+
+  <div class="contenu">
+    <th:block th:replace="${contenu}">
+      <main><p>Le contenu de la page s'affiche ici.</p></main>
+    </th:block>
+  </div>
+
+  <footer class="pied">
+    E-Wallet · Projet ICT201 · Université de Yaoundé I · Application pédagogique, aucun fonds réel
+  </footer>
+
+</body>
+</html>

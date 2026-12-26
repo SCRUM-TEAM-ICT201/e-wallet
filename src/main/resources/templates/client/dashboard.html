@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>Mon espace client · E-Wallet</title></head>
+<body>
+<main>
+  <h1>Bienvenue, <span th:text="${nomComplet}">Client</span></h1>
+  <p class="sous-titre">Voici les soldes de vos portefeuilles.</p>
+  <section class="grille">
+    <article class="carte" th:each="solde : ${soldes}">
+      <div class="solde-devise" th:text="${solde.key}">XAF</div>
+      <div class="solde-montant" th:text="${#numbers.formatDecimal(solde.value, 1, 'COMMA', 2, 'POINT')}">0,00</div>
+    </article>
+  </section>
+  <section class="carte">
+    <h2>Mes opérations</h2>
+
+    <p>
+        Gérez vos portefeuilles et suivez
+        vos demandes de recharge.
+    </p>
+
+    <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:20px">
+
+      <a class="bouton"
+         th:href="@{/client/recharges}">
+            Recharger mon portefeuille
+      </a>
+
+      <a class="bouton-secondaire"
+         th:href="@{/client/recharges#historique}">
+          Mes demandes de recharge
+      </a>
+
+    </div>
+  </section>
+</main>
+</body>
+</html>

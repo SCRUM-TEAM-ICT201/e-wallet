@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connexion · E-Wallet</title>
+  <script th:src="@{/js/theme-init.js}"></script>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <link rel="stylesheet" th:href="@{/css/login.css}">
+  <script th:src="@{/js/ui.js}" defer></script>
+  <script th:src="@{/js/login.js}" defer></script>
+</head>
+<body>
+
+  <!-- Fond et navigation communs (voir fragments.html) -->
+  <div th:replace="~{fragments :: fond}"></div>
+  <header th:replace="~{fragments :: navPublique}"></header>
+
+  <!-- ============ Première page : formulaire à gauche, illustration à droite ============ -->
+  <main class="hero">
+
+    <div class="hero-formulaire">
+      <!--
+        Formulaire conforme à la fiche de TP (table users) :
+          - email_or_username          -> champ « Email ou identifiant »  (name="username")
+          - password_hash_or_demo_pin  -> champ « Mot de passe »          (name="password")
+        Rien d'autre dans le formulaire : pas de « mot de passe oublié », pas de connexion externe.
+        Il est envoyé à Spring Security : POST /login.
+        Le lien « Créer un compte » mène à la page d'inscription (client uniquement).
+      -->
+      <form class="lg-form"
+            th:classappend="${param.error != null or param.disabled != null} ? 'lg-secoue'"
+            th:action="@{/login}" method="post" aria-label="Connexion">
+
+        <h1>Connexion</h1>
+        <p class="lg-sous-titre">Accédez à votre espace E-Wallet.</p>
+
+        <!-- Messages : Spring Security redirige vers /login?error, /login?disabled ou /login?logout ;
+             l'inscription réussie redirige vers /login?registered -->
+        <p class="message-erreur" role="alert" th:if="${param.error}">
+          Identifiant ou mot de passe incorrect.
+        </p>
+        <p class="message-erreur" role="alert" th:if="${param.disabled}">
+          Ce compte est désactivé. Contactez l'administrateur.
+        </p>
+        <p class="message-succes" role="status" th:if="${param.logout}">
+          Vous avez été déconnecté.
+        </p>
+        <p class="message-succes" role="status" th:if="${param.registered}">
+          Compte créé. Vous pouvez maintenant vous connecter.
+        </p>
+
+        <div class="lg-etiquette"><label for="username">Email ou identifiant</label></div>
+        <div class="lg-champ">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
+          <input id="username" name="username" class="lg-input" type="text"
+                 placeholder="Entrez votre email ou identifiant"
+                 autocomplete="username" required autofocus>
+        </div>
+
+        <div class="lg-etiquette"><label for="password">Mot de passe</label></div>
+        <div class="lg-champ">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+          <input id="password" name="password" class="lg-input" type="password"
+                 placeholder="Entrez votre mot de passe"
+                 autocomplete="current-password" required>
+        </div>
+
+        <button class="lg-bouton" type="submit">
+          <span class="lg-bouton-texte">Se connecter</span>
+          <span class="lg-spinner" aria-hidden="true"></span>
+        </button>
+
+        <p class="lg-alterne">Pas encore de compte ? <a th:href="@{/inscription}">Créer un compte</a></p>
+      </form>
+    </div>
+
+    <!-- Illustration : voir le commentaire en haut de login.css pour ajouter une photo -->
+    <aside th:replace="~{fragments :: visuel}"></aside>
+
+    <a class="indice" th:href="@{/login#fonctionnement}" aria-label="Voir la suite de la page">
+      Découvrir
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+    </a>
+  </main>
+
+  <!-- ============ Sections qui apparaissent en défilant ============ -->
+  <section class="section" id="fonctionnement" aria-labelledby="t-fonctionnement">
+    <div class="section-tete revele">
+      <p class="section-etiquette">Fonctionnement</p>
+      <h2 id="t-fonctionnement">Un transfert en trois étapes</h2>
+      <p class="section-intro">Chaque client dispose d'un portefeuille par devise. Avant de valider, il voit exactement ce qui sera débité et ce que le destinataire recevra.</p>
+    </div>
+    <div class="trois">
+      <article class="bloc revele" style="--i:0">
+        <div class="bloc-num">1</div>
+        <h3>Créer un compte</h3>
+        <p>Le client s'inscrit et obtient ses portefeuilles en XAF, USD et EUR.</p>
+      </article>
+      <article class="bloc revele" style="--i:1">
+        <div class="bloc-num">2</div>
+        <h3>Envoyer de l'argent</h3>
+        <p>Il choisit le destinataire, la devise et le montant. Frais, taxe et conversion sont détaillés avant l'envoi.</p>
+      </article>
+      <article class="bloc revele" style="--i:2">
+        <div class="bloc-num">3</div>
+        <h3>Suivre ses soldes</h3>
+        <p>Les soldes et l'historique se mettent à jour après chaque transfert.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="calculs" aria-labelledby="t-calculs">
+    <div class="section-tete revele">
+      <p class="section-etiquette">Calculs</p>
+      <h2 id="t-calculs">Aucun frais caché</h2>
+      <p class="section-intro">Exemple du sujet : Amina envoie 10 000 XAF à Daniel, qui reçoit des USD.</p>
+    </div>
+    <div class="calcul revele">
+      <table class="tableau">
+        <thead>
+          <tr><th scope="col">Étape</th><th scope="col">Résultat</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Montant envoyé</td><td>10 000 XAF</td></tr>
+          <tr><td>Frais (2,5 % + 100 XAF)</td><td>350 XAF</td></tr>
+          <tr><td>Taxe (19,25 % des frais)</td><td>67,375 XAF</td></tr>
+          <tr class="total"><td>Total débité d'Amina</td><td>10 417,375 XAF</td></tr>
+          <tr><td>Taux de change</td><td>1 USD = 600 XAF</td></tr>
+          <tr class="total"><td>Reçu par Daniel</td><td>16,67 USD</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="calcul-note revele">Seul le montant envoyé est converti. Les frais, la taxe et le taux sont des paramètres de l'exercice, configurables par l'administrateur.</p>
+  </section>
+
+  <section class="section" id="espaces" aria-labelledby="t-espaces">
+    <div class="section-tete revele">
+      <p class="section-etiquette">Espaces</p>
+      <h2 id="t-espaces">Chaque compte voit uniquement sa page</h2>
+      <p class="section-intro">Trois profils, chacun avec ses propres droits, contrôlés côté serveur.</p>
+    </div>
+    <div class="trois">
+      <article class="bloc revele" style="--i:0">
+        <span class="pastille">Client</span>
+        <h3>Espace client</h3>
+        <p>Crée son compte, consulte ses trois portefeuilles et envoie de l'argent.</p>
+      </article>
+      <article class="bloc revele" style="--i:1">
+        <span class="pastille">Commerçant</span>
+        <h3>Espace commerçant</h3>
+        <p>Reçoit des paiements, avec une commission calculée selon la règle configurée.</p>
+      </article>
+      <article class="bloc revele" style="--i:2">
+        <span class="pastille">Administrateur</span>
+        <h3>Administration</h3>
+        <p>Un seul compte administrateur : il gère les taux et consulte les synthèses journalières et mensuelles.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="final revele" aria-labelledby="t-final">
+    <h2 id="t-final">Prêt à commencer ?</h2>
+    <p>Créez votre compte client en moins d'une minute et faites votre premier transfert.</p>
+    <a class="bouton" th:href="@{/inscription}">Créer un compte</a>
+  </section>
+
+  <footer class="pied">
+    E-Wallet · Projet ICT201 · Université de Yaoundé I · Application pédagogique, aucun fonds réel
+  </footer>
+
+</body>
+</html>

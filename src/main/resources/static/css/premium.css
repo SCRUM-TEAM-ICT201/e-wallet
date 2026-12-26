@@ -1,0 +1,17 @@
+@font-face{font-family:Manrope;src:url('../fonts/manrope-latin-wght-normal.woff2') format('woff2');font-weight:200 800;font-display:swap}
+body,input,select,button{font-family:Manrope,system-ui,sans-serif}
+h1,h2,h3{letter-spacing:-.025em;text-wrap:balance}
+.solde-montant,.tr-recu-montant,.rc-grand,.vcarte-montants{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.carte,.bloc,.rc-ticket{border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 24px 48px -28px rgba(0,0,0,.6)}
+.bloc{overflow:hidden;transition:border-color .25s,transform .25s}
+.bloc:hover{border-color:var(--bordure-vive);transform:translateY(-3px)}
+.bouton{box-shadow:0 8px 24px -10px var(--vert);transition:transform .15s,box-shadow .2s,background-color .2s}
+.bouton:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 12px 28px -10px var(--vert)}
+.bouton:active:not(:disabled){transform:scale(.98)}
+.bouton:disabled{box-shadow:none}
+:focus-visible{outline:2px solid var(--vert);outline-offset:3px}
+.illu{display:block;width:100%;height:auto;border-radius:14px}
+.bloc .illu{margin-bottom:18px}
+.illu-large{max-width:520px;margin:0 0 24px}
+@media (prefers-reduced-motion:reduce){.bloc,.bouton{transition:none}.bloc:hover,.bouton:hover{transform:none}}
+@media print{.illu{display:none}.rc-ticket{box-shadow:none}}

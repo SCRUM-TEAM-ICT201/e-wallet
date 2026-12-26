@@ -1,0 +1,243 @@
+/*
+  Pages du client : transfert d'argent et reçu.
+  Les couleurs, les thèmes, le fond et la navigation viennent de app.css : n'écrivez jamais de couleur
+  en dur ici (sauf pour l'impression), sinon la page ne suivra pas le thème sombre / clair.
+*/
+
+/* ===================== TRANSFERT : formulaire + calcul en direct ===================== */
+.tr-grille {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 24px;
+  align-items: start;
+}
+.tr-form,
+.tr-panneau { margin-bottom: 0; }
+
+.tr-form .etiquette:first-of-type { margin-top: 4px; }
+.tr-deux { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* Montant : grand chiffre, devise affichée à droite */
+.tr-montant { position: relative; }
+.tr-montant .champ {
+  padding-right: 68px;
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.tr-suffixe {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: var(--texte-doux);
+  pointer-events: none;
+}
+.tr-aide { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: var(--texte-faible); }
+.tr-erreur-solde { margin: 14px 0 0; }
+.tr-bouton { width: 100%; margin-top: 18px; padding: 14px 18px; font-size: 15px; }
+.tr-bouton[disabled] { opacity: .45; cursor: not-allowed; }
+.tr-bouton[disabled]:hover { background: var(--vert); }
+.tr-note { margin: 12px 0 0; font-size: 13px; line-height: 1.55; color: var(--texte-faible); }
+
+/* ----- Panneau de calcul ----- */
+.tr-panneau { position: sticky; top: 84px; }
+.tr-tete { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--vert-texte); }
+.tr-tete::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--vert); }
+
+.tr-recu-etiquette { margin: 0; font-size: 14px; color: var(--texte-doux); }
+.tr-recu-montant {
+  margin: 6px 0 4px;
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums;
+}
+.tr-recu-taux { margin: 0; min-height: 21px; font-size: 14px; color: var(--texte-doux); }
+
+.tr-etapes {
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--bordure);
+}
+.tr-etape {
+  position: relative;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: start;
+  padding: 14px 0 6px;
+  opacity: .5;
+  transition: opacity .45s ease;
+}
+.tr-etape.on { opacity: 1; }
+/* Trait qui relie les étapes */
+.tr-etape::before {
+  content: "";
+  position: absolute;
+  left: 17px;
+  top: 52px;
+  bottom: -8px;
+  width: 2px;
+  background: var(--bordure);
+}
+.tr-etape:last-child::before { display: none; }
+
+.tr-num {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--texte-faible);
+  background: var(--fond);
+  border: 1.5px solid var(--bordure-vive);
+  border-radius: 50%;
+  transition: background-color .45s, color .45s, border-color .45s, transform .45s;
+}
+.tr-etape.on .tr-num {
+  color: var(--bouton-texte);
+  background: var(--vert);
+  border-color: var(--vert);
+  transform: scale(1.06);
+}
+.tr-titre { margin: 0; font-size: 15px; font-weight: 600; }
+.tr-formule {
+  margin: 3px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--texte-faible);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.tr-valeur {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.tr-etape--alerte .tr-valeur { color: var(--erreur-texte); }
+.tr-etape--alerte.on .tr-num { background: var(--erreur-texte); border-color: var(--erreur-texte); }
+.tr-pied { margin: 14px 0 0; padding-top: 14px; font-size: 13px; line-height: 1.55; color: var(--texte-faible); border-top: 1px solid var(--bordure); }
+
+/* ----- Fenêtre de confirmation ----- */
+.tr-dialog {
+  width: min(92vw, 440px);
+  padding: 26px;
+  color: var(--texte);
+  background: var(--surface);
+  border: 1px solid var(--bordure-vive);
+  border-radius: 20px;
+  box-shadow: var(--ombre);
+}
+.tr-dialog::backdrop { background: rgba(0, 0, 0, .55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.tr-dialog[open] { animation: tr-entre .35s cubic-bezier(.2, .8, .2, 1); }
+@keyframes tr-entre {
+  from { opacity: 0; transform: translateY(16px) scale(.97); }
+  to   { opacity: 1; transform: none; }
+}
+.tr-dialog h2 { margin: 0 0 16px; font-size: 21px; }
+.tr-recap { margin: 0; }
+.tr-recap > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  font-size: 14.5px;
+  border-bottom: 1px solid var(--bordure);
+}
+.tr-recap dt { color: var(--texte-doux); }
+.tr-recap dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.tr-recap .tr-recap-fort dt,
+.tr-recap .tr-recap-fort dd { font-weight: 700; color: var(--texte); }
+.tr-dialog-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+
+/* ===================== REÇU ===================== */
+.rc-ticket {
+  max-width: 560px;
+  margin: 0 auto 20px;
+  padding: 32px 28px 24px;
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: 22px;
+  box-shadow: var(--ombre);
+  overflow: visible;
+}
+.rc-coche {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 14px;
+  color: var(--bouton-texte);
+  background: var(--vert);
+  border-radius: 50%;
+  animation: rc-pop .6s cubic-bezier(.2, 1.4, .4, 1) both;
+}
+.rc-coche path {
+  stroke-dasharray: 30;
+  stroke-dashoffset: 30;
+  animation: rc-trace .5s ease .35s forwards;
+}
+@keyframes rc-pop   { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes rc-trace { to { stroke-dashoffset: 0; } }
+
+.rc-etat { margin: 0; text-align: center; font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--vert-texte); }
+.rc-grand { margin: 8px 0 4px; text-align: center; font-size: 38px; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.rc-parties { margin: 0 0 22px; text-align: center; font-size: 15px; color: var(--texte-doux); }
+.rc-parties strong { color: var(--texte); }
+
+.rc-liste { margin: 0; }
+.rc-ligne { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; font-size: 14.5px; }
+.rc-ligne dt { color: var(--texte-doux); }
+.rc-ligne dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.rc-ligne--fort dt, .rc-ligne--fort dd { font-size: 16px; font-weight: 700; color: var(--texte); }
+.rc-sep { margin: 12px 0; border: 0; border-top: 1.5px dashed var(--bordure-vive); }
+.rc-mention { margin: 18px 0 0; font-size: 12.5px; line-height: 1.55; text-align: center; color: var(--texte-faible); }
+
+.rc-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 560px; margin: 0 auto; }
+
+/* ===================== TÉLÉPHONE ===================== */
+@media (max-width: 860px) {
+  .tr-grille { grid-template-columns: 1fr; }
+  .tr-panneau { position: static; }
+}
+@media (max-width: 640px) {
+  .tr-deux { grid-template-columns: 1fr; gap: 0; }
+  .tr-recu-montant { font-size: 34px; }
+  .tr-etape { grid-template-columns: 32px minmax(0, 1fr); }
+  .tr-num { width: 32px; height: 32px; }
+  .tr-etape::before { left: 15px; top: 48px; }
+  .tr-valeur { grid-column: 2; text-align: left; margin-top: -2px; }
+  .tr-dialog { padding: 20px; }
+  .tr-dialog-actions { flex-direction: column-reverse; }
+  .tr-dialog-actions .bouton, .tr-dialog-actions .bouton-secondaire { width: 100%; }
+  .rc-ticket { padding: 26px 18px 20px; }
+  .rc-grand { font-size: 30px; }
+  .rc-actions .bouton, .rc-actions .bouton-secondaire { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rc-coche, .rc-coche path, .tr-dialog[open] { animation: none !important; }
+  .rc-coche path { stroke-dashoffset: 0; }
+  .tr-etape, .tr-num { transition: none !important; }
+}
+
+/* ===================== IMPRESSION DU REÇU ===================== */
+@media print {
+  .nav, .fond, .pied, .rc-actions, .rc-masque { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+  .contenu { padding: 0 !important; max-width: none; }
+  .rc-ticket { max-width: 640px; margin: 0 auto; border: 1px solid #000; background: #fff; box-shadow: none; }
+  .rc-ticket * { color: #000 !important; }
+  .rc-coche { background: #fff !important; border: 2px solid #000; animation: none; }
+  .rc-coche path { stroke-dashoffset: 0; animation: none; }
+}

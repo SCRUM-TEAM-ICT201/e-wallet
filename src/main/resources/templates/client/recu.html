@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<!--
+  REÇU D'UN TRANSFERT (espace client). Page d'affichage uniquement.
+
+  CONTRAT AVEC LE CONTRÔLEUR (à fournir par les squads backend)
+
+  GET /client/recu/{id}  -> vue "client/recu". Attribut du modèle : "transaction", avec ces propriétés :
+    id               Long            numéro de la transaction
+    dateHeure        LocalDateTime   date et heure du transfert
+    expediteur       String          nom ou identifiant de l'expéditeur
+    destinataire     String          nom ou identifiant du destinataire
+    deviseSource     String          "XAF", "USD" ou "EUR"
+    montantSource    BigDecimal      montant envoyé (avant frais et taxe)
+    frais            BigDecimal      frais de transaction            (FR-04)
+    taxe             BigDecimal      taxe sur les frais              (FR-05)
+    commission       BigDecimal      commission commerçant, ou null pour un transfert entre personnes (FR-08)
+    totalDebite      BigDecimal      montant + frais + taxe
+    tauxLibelle      String          ex : "1 USD = 600 XAF"
+    deviseCible      String
+    montantConverti  BigDecimal      montant envoyé converti
+    montantCredite   BigDecimal      ce que le destinataire reçoit (après commission le cas échéant)
+    soldeApres       BigDecimal      solde de l'expéditeur après le transfert (facultatif, peut être null)
+  Les montants sont affichés avec 2 décimales (jusqu'à 4 si le serveur en fournit, ex : 67.375).
+  Date : nécessite Thymeleaf 3.1 (#temporals), fourni par Spring Boot récent.
+-->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head>
+  <title>Reçu du transfert · E-Wallet</title>
+</head>
+<!-- Lien « Reçu » du menu : GET /client/recu affiche la dernière transaction du client
+     (attribut "transaction"), ou rien si aucune. GET /client/recu/{id} : un reçu précis. -->
+<body>
+<main>
+  <link rel="stylesheet" th:href="@{/css/transfert.css}">
+  <link rel="stylesheet" th:href="@{/css/premium.css}">
+  <link rel="stylesheet" th:href="@{/css/envoi.css}">
+  <script th:src="@{/js/montants.js}" defer></script>
+  <script th:src="@{/js/recu.js}" defer></script>
+
+  <ol class="ev-pas"><li class="actif">Saisie</li><li class="actif">Confirmation</li><li class="actif">Reçu</li></ol>
+  <header class="ev-hero rc-hero"><img th:src="@{/img/banniere-recu.svg}" src="/img/banniere-recu.svg" alt=""><div><h1>Reçu</h1><p>La preuve détaillée de votre transfert.</p></div></header>
+
+  <section class="carte rc-ticket rc-vide" th:if="${transaction == null}">
+    <h2>Aucun reçu pour le moment</h2>
+    <p>Votre dernier reçu apparaîtra ici après un transfert.</p>
+    <a class="bouton" th:href="@{/client/transfert}">Faire un transfert</a>
+  </section>
+
+  <article th:if="${transaction != null}" class="rc-ticket apparait" aria-labelledby="rc-titre">
+
+    <div class="rc-coche" aria-hidden="true">
+      <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+    </div>
+    <p class="rc-etat" id="rc-titre">Transfert effectué</p>
+    <p class="rc-grand">
+      <span data-compte data-valeur="10000" data-devise="XAF"
+            th:data-valeur="${transaction.montantSource}" th:data-devise="${transaction.deviseSource}" th:text="${transaction.montantSource} + ' ' + ${transaction.deviseSource}">10 000,00 XAF</span>
+    </p>
+    <p class="rc-parties">
+      <strong th:text="${transaction.expediteur}">Amina</strong> vers
+      <strong th:text="${transaction.destinataire}">Daniel</strong>
+    </p>
+
+    <dl class="rc-liste revele">
+      <div class="rc-ligne"><dt>Numéro de transaction</dt>
+        <dd th:text="'TX-' + ${#numbers.formatInteger(transaction.id, 6, 'NONE')}">TX-000042</dd></div>
+      <div class="rc-ligne"><dt>Date et heure</dt>
+        <dd th:text="${#temporals.format(transaction.dateHeure, 'dd/MM/yyyy HH:mm')}">25/12/2026 20:45</dd></div>
+      <div class="rc-ligne"><dt>Expéditeur</dt>
+        <dd th:text="${transaction.expediteur}">Amina</dd></div>
+      <div class="rc-ligne"><dt>Destinataire</dt>
+        <dd th:text="${transaction.destinataire}">Daniel</dd></div>
+    </dl>
+
+    <hr class="rc-sep">
+
+    <!-- Ce qui a été débité -->
+    <dl class="rc-liste revele">
+      <div class="rc-ligne"><dt>Montant envoyé</dt>
+        <dd data-valeur="10000" data-devise="XAF"
+            th:data-valeur="${transaction.montantSource}" th:data-devise="${transaction.deviseSource}" th:text="${transaction.montantSource} + ' ' + ${transaction.deviseSource}">10 000,00 XAF</dd></div>
+      <div class="rc-ligne"><dt>Frais de transaction</dt>
+        <dd data-valeur="350" data-devise="XAF"
+            th:data-valeur="${transaction.frais}" th:data-devise="${transaction.deviseSource}" th:text="${transaction.frais} + ' ' + ${transaction.deviseSource}">350,00 XAF</dd></div>
+      <div class="rc-ligne"><dt>Taxe sur les frais</dt>
+        <dd data-valeur="67.375" data-devise="XAF"
+            th:data-valeur="${transaction.taxe}" th:data-devise="${transaction.deviseSource}" th:text="${transaction.taxe} + ' ' + ${transaction.deviseSource}">67,375 XAF</dd></div>
+      <div class="rc-ligne rc-ligne--fort"><dt>Total débité</dt>
+        <dd data-valeur="10417.375" data-devise="XAF"
+            th:data-valeur="${transaction.totalDebite}" th:data-devise="${transaction.deviseSource}" th:text="${transaction.totalDebite} + ' ' + ${transaction.deviseSource}">10 417,375 XAF</dd></div>
+    </dl>
+
+    <hr class="rc-sep">
+
+    <!-- Ce qui a été crédité -->
+    <dl class="rc-liste revele">
+      <div class="rc-ligne"><dt>Taux appliqué</dt>
+        <dd th:text="${transaction.tauxLibelle}">1 USD = 600 XAF</dd></div>
+      <div class="rc-ligne"><dt>Montant converti</dt>
+        <dd data-valeur="16.67" data-devise="USD"
+            th:data-valeur="${transaction.montantConverti}" th:data-devise="${transaction.deviseCible}" th:text="${transaction.montantConverti} + ' ' + ${transaction.deviseCible}">16,67 USD</dd></div>
+      <!-- Commission : uniquement pour un paiement à un commerçant -->
+      <div class="rc-ligne" th:if="${transaction.commission != null}"><dt>Commission du commerçant</dt>
+        <dd data-valeur="0.17" data-devise="USD"
+            th:data-valeur="${transaction.commission}" th:data-devise="${transaction.deviseCible}" th:text="${transaction.commission} + ' ' + ${transaction.deviseCible}">0,17 USD</dd></div>
+      <div class="rc-ligne rc-ligne--fort"><dt>Crédité au destinataire</dt>
+        <dd data-valeur="16.67" data-devise="USD"
+            th:data-valeur="${transaction.montantCredite}" th:data-devise="${transaction.deviseCible}" th:text="${transaction.montantCredite} + ' ' + ${transaction.deviseCible}">16,67 USD</dd></div>
+      <div class="rc-ligne" th:if="${transaction.soldeApres != null}"><dt>Votre solde après le transfert</dt>
+        <dd data-valeur="239582.63" data-devise="XAF"
+            th:data-valeur="${transaction.soldeApres}" th:data-devise="${transaction.deviseSource}" th:text="${transaction.soldeApres} + ' ' + ${transaction.deviseSource}">239 582,63 XAF</dd></div>
+    </dl>
+
+    <p class="rc-mention">Application pédagogique : aucun fonds réel n'a été déplacé. Les frais, la taxe et le taux sont des paramètres de l'exercice.</p>
+  </article>
+
+  <div class="rc-actions" th:if="${transaction != null}">
+    <button type="button" class="bouton" data-imprimer>Imprimer ou enregistrer en PDF</button>
+    <a class="bouton-secondaire" th:href="@{/client/transfert}">Nouveau transfert</a>
+    <a class="bouton-secondaire" th:href="@{/client/dashboard}">Retour à mon espace</a>
+  </div>
+
+</main>
+</body>
+</html>

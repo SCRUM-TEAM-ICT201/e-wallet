@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Créer un compte · E-Wallet</title>
+  <script th:src="@{/js/theme-init.js}"></script>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <link rel="stylesheet" th:href="@{/css/login.css}">
+  <script th:src="@{/js/ui.js}" defer></script>
+  <script th:src="@{/js/login.js}" defer></script>
+</head>
+<body>
+
+  <!-- Fond et navigation communs (voir fragments.html) -->
+  <div th:replace="~{fragments :: fond}"></div>
+  <header th:replace="~{fragments :: navPublique}"></header>
+
+  <main class="hero hero--inscription">
+
+    <div class="hero-formulaire">
+      <!--
+        Inscription d'un CLIENT (table users de la fiche de TP) :
+          - full_name                  -> champ « Nom complet »          (name="fullName")
+          - email_or_username          -> champ « Email ou identifiant »  (name="emailOrUsername")
+          - password_hash_or_demo_pin  -> champ « Mot de passe »          (name="password")
+        Le rôle n'est PAS choisi ici : le serveur crée toujours un compte CLIENT.
+        Le compte administrateur est unique et créé au démarrage de l'application.
+        Envoi : POST /inscription (contrôleur de la Squad B).
+        En cas d'erreur, le contrôleur réaffiche cette page avec le texte "erreur" et les valeurs saisies
+        ("fullName", "emailOrUsername"). En cas de succès : redirection vers /login?registered.
+      -->
+      <form class="lg-form" th:classappend="${erreur} ? 'lg-secoue'"
+            th:action="@{/inscription}" method="post" aria-label="Création de compte">
+
+        <h1>Créer un compte</h1>
+        <p class="lg-sous-titre">Ouvrez votre portefeuille client E-Wallet.</p>
+
+        <p class="message-erreur" role="alert" th:if="${erreur}" th:text="${erreur}">
+          Cet identifiant est déjà utilisé.
+        </p>
+
+        <div class="lg-etiquette"><label for="fullName">Nom complet</label></div>
+        <div class="lg-champ">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
+          <input id="fullName" name="fullName" class="lg-input" type="text"
+                 placeholder="Entrez votre nom complet"
+                 th:value="${fullName}" maxlength="120"
+                 autocomplete="name" required autofocus>
+        </div>
+
+        <div class="lg-etiquette"><label for="emailOrUsername">Email ou identifiant</label></div>
+        <div class="lg-champ">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg>
+          <input id="emailOrUsername" name="emailOrUsername" class="lg-input" type="text"
+                 placeholder="Entrez votre email ou identifiant"
+                 th:value="${emailOrUsername}" maxlength="120"
+                 autocomplete="username" required>
+        </div>
+
+        <div class="lg-etiquette"><label for="password">Mot de passe</label></div>
+        <div class="lg-champ">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+          <input id="password" name="password" class="lg-input" type="password"
+                 placeholder="Choisissez un mot de passe"
+                 minlength="6" autocomplete="new-password" required>
+        </div>
+
+        <button class="lg-bouton" type="submit">
+          <span class="lg-bouton-texte">Créer mon compte</span>
+          <span class="lg-spinner" aria-hidden="true"></span>
+        </button>
+
+        <p class="lg-alterne">Déjà un compte ? <a th:href="@{/login}">Se connecter</a></p>
+      </form>
+    </div>
+
+    <aside th:replace="~{fragments :: visuel}"></aside>
+  </main>
+
+  <footer class="pied">
+    E-Wallet · Projet ICT201 · Université de Yaoundé I · Application pédagogique, aucun fonds réel
+  </footer>
+
+</body>
+</html>
