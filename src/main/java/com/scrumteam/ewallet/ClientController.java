@@ -1,4 +1,3 @@
-
 package com.scrumteam.ewallet;
 
 import org.springframework.stereotype.Controller;
@@ -7,6 +6,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import java.math.BigDecimal;
 import java.security.Principal;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -26,7 +26,7 @@ public class ClientController {
     }
 
     /**
-     * Tableau de bord client avec interface Thymeleaf.
+     * Tableau de bord client.
      */
     @GetMapping("/dashboard")
     public String dashboard(Principal principal, Model model) {
@@ -44,7 +44,45 @@ public class ClientController {
     }
 
     /**
-     * API JSON conservée pour les autres modules backend.
+     * Affichage de la page de transfert.
+     * Les taux et frais sont provisoires pour le test frontend.
+     */
+    @GetMapping("/transfert")
+    public String afficherTransfert(Principal principal, Model model) {
+
+        User user = userService
+                .rechercherParIdentifiant(principal.getName())
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Utilisateur introuvable"));
+
+        Map<String, BigDecimal> taux = new LinkedHashMap<>();
+        taux.put("USD", new BigDecimal("600"));
+        taux.put("EUR", new BigDecimal("650"));
+
+        model.addAttribute("soldes",
+                walletService.getSoldes(user.getId()));
+        model.addAttribute("taux", taux);
+
+        model.addAttribute("pctFrais", new BigDecimal("2.5"));
+        model.addAttribute("fraisFixeXaf", new BigDecimal("100"));
+        model.addAttribute("pctTaxe", new BigDecimal("19.25"));
+
+        return "client/transfert";
+    }
+
+    /**
+     * Affichage du reçu sans transaction réelle.
+     */
+    @GetMapping({"/recu", "/recu/{id}"})
+    public String afficherRecu(Model model) {
+
+        model.addAttribute("transaction", null);
+
+        return "client/recu";
+    }
+
+    /**
+     * API JSON du tableau de bord conservée.
      */
     @GetMapping("/api/dashboard")
     @ResponseBody
