@@ -53,16 +53,28 @@
     <a class="logo" th:href="@{/}">E-Wallet</a>
 
     <nav class="menu" aria-label="Navigation principale">
+
+      <!-- Navigation du client -->
       <th:block th:if="${role == 'CLIENT'}">
-        <a th:href="@{/client/dashboard}">Mon espace</a>
-        <a th:href="@{/client/transfert}">Envoyer</a>
+          <a th:href="@{/client/dashboard}">Mon espace</a>
+          <a th:href="@{/client/transfert}">Envoyer</a>
+          <a th:href="@{/client/recharges}">Recharger</a>
       </th:block>
-      <a th:if="${role == 'MERCHANT'}" th:href="@{/merchant/dashboard}">Mon espace</a>
+
+      <!-- Navigation du marchand -->
+      <a th:if="${role == 'MERCHANT'}"
+        th:href="@{/merchant/dashboard}">
+          Mon espace
+      </a>
+
+      <!-- Navigation de l'administrateur -->
       <th:block th:if="${role == 'ADMIN'}">
-        <a th:href="@{/admin/dashboard}">Administration</a>
-        <a th:href="@{/admin/taux}">Taux de change</a>
+          <a th:href="@{/admin/dashboard}">Administration</a>
+          <a th:href="@{/admin/taux}">Taux de change</a>
+          <a th:href="@{/admin/recharges}">Recharges</a>
       </th:block>
-    </nav>
+
+  </nav>
 
     <div class="nav-actions">
       <span class="utilisateur" th:if="${utilisateur}" th:text="${utilisateur}">Utilisateur</span>

@@ -14,7 +14,25 @@
   </section>
   <section class="carte">
     <h2>Mes opérations</h2>
-    <p>Les fonctionnalités de transfert et d'historique seront raccordées dans leur module respectif.</p>
+
+    <p>
+        Gérez vos portefeuilles et suivez
+        vos demandes de recharge.
+    </p>
+
+    <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:20px">
+
+      <a class="bouton"
+         th:href="@{/client/recharges}">
+            Recharger mon portefeuille
+      </a>
+
+      <a class="bouton-secondaire"
+         th:href="@{/client/recharges#historique}">
+          Mes demandes de recharge
+      </a>
+
+    </div>
   </section>
 </main>
 </body>
