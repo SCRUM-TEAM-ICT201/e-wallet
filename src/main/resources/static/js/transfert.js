@@ -71,25 +71,18 @@
   }
 
   // ----- Affichage -----
-  var etatPrecedent = 'vide';
   var dernier = null;
 
   function texte(id, t) { $(id).textContent = t; }
 
   function eteindre() {
-    [].forEach.call(etapes, function (li) { li.classList.remove('on', 'tr-etape--alerte'); });
-  }
-
-  function allumer() {
-    [].forEach.call(etapes, function (li, i) {
-      if (EW.reduit) { li.classList.add('on'); return; }
-      setTimeout(function () { li.classList.add('on'); }, i * 150);
-    });
+    [].forEach.call(etapes, function (li) { li.classList.remove('on', 'en-cours', 'tr-etape--alerte'); });
   }
 
   function remettreVide(etat) {
     dernier = null;
-    etatPrecedent = etat;
+    tour++;
+    bouton.textContent = 'Vérifier et envoyer';
     eteindre();
     ['v-frais', 'v-taxe', 'v-total', 'v-conv', 'v-apres'].forEach(function (id) {
       var el = $(id); el._val = undefined; el.textContent = '—';
@@ -127,34 +120,55 @@
     c.texte = r.texte;
     dernier = c;
 
-    texte('f-frais', pctFrais.toString().replace('.', ',') + ' % × ' + EW.nombre(c.m, 2, 2) + ' = ' + EW.nombre(c.propo, 2, 4)
-      + ' + frais fixes ' + EW.nombre(c.fixe, 2, 4) + ' ' + src + (src !== 'XAF' ? ' (' + EW.nombre(fixeXaf, 0, 2) + ' XAF)' : ''));
-    texte('f-taxe', EW.nombre(pctTaxe, 0, 4) + ' % × ' + EW.nombre(c.frais, 2, 4) + ' (les frais)');
-    texte('f-total', EW.nombre(c.m, 2, 2) + ' + ' + EW.nombre(c.frais, 2, 4) + ' + ' + EW.nombre(c.taxe, 2, 4));
-    texte('f-conv', formuleConversion(c));
-    texte('f-apres', EW.nombre(soldes[src], 2, 2) + ' − ' + EW.nombre(c.total, 2, 4));
-    texte('taux-ligne', src === dst ? libelleTaux(src, dst) : 'Taux utilisé : ' + libelleTaux(src, dst));
+    c.formules = {
+      'f-frais': pctFrais.toString().replace('.', ',') + ' % × ' + EW.nombre(c.m, 2, 2) + ' = ' + EW.nombre(c.propo, 2, 4)
+      + ' + frais fixes ' + EW.nombre(c.fixe, 2, 4) + ' ' + src + (src !== 'XAF' ? ' (' + EW.nombre(fixeXaf, 0, 2) + ' XAF)' : ''),
+      'f-taxe': EW.nombre(pctTaxe, 0, 4) + ' % × ' + EW.nombre(c.frais, 2, 4) + ' (les frais)',
+      'f-total': EW.nombre(c.m, 2, 2) + ' + ' + EW.nombre(c.frais, 2, 4) + ' + ' + EW.nombre(c.taxe, 2, 4),
+      'f-conv': formuleConversion(c),
+      'f-apres': EW.nombre(soldes[src], 2, 2) + ' − ' + EW.nombre(c.total, 2, 4)
+    };
+    remettreVide('ok');
+    dernier = c;
+    texte('taux-ligne', 'Cliquez sur « Vérifier et envoyer » pour lancer le calcul.');
+  }
 
-    EW.compte($('v-frais'), c.frais, src);
-    EW.compte($('v-taxe'), c.taxe, src);
-    EW.compte($('v-total'), c.total, src);
-    EW.compte($('v-conv'), c.converti, dst);
-    EW.compte($('v-apres'), EW.arrondi2(c.apres), src);
-    EW.compte($('recu-grand'), c.converti, dst);
-
-    if (etatPrecedent !== 'ok') { eteindre(); allumer(); }
-    etatPrecedent = 'ok';
-
-    var insuffisant = c.total > soldes[src];
-    $('etape-apres').classList.toggle('tr-etape--alerte', insuffisant);
-    if (insuffisant) {
-      alerteSolde.textContent = 'Solde insuffisant : il manque ' + EW.nombre(c.total - soldes[src], 2, 2) + ' ' + src
-        + '. Le total débité (montant + frais + taxe) est de ' + EW.montant(c.total, src) + '.';
-      alerteSolde.hidden = false;
-    } else {
-      alerteSolde.hidden = true;
-    }
-    bouton.disabled = insuffisant;
+  // Le flux descend : chaque étape s'affiche, puis se coche.
+  var tour = 0;
+  function derouler(c, fin) {
+    var mon = ++tour, i = 0;
+    var pas = [['frais', c.frais, c.src], ['taxe', c.taxe, c.src], ['total', c.total, c.src],
+               ['conv', c.converti, c.dst], ['apres', EW.arrondi2(c.apres), c.src]];
+    var manque = c.total - soldes[c.src];
+    bouton.disabled = true;
+    bouton.textContent = 'Calcul en cours…';
+    texte('taux-ligne', c.src === c.dst ? libelleTaux(c.src, c.dst) : 'Taux utilisé : ' + libelleTaux(c.src, c.dst));
+    (function suivant() {
+      if (mon !== tour) return;                 // la saisie a changé : on abandonne
+      if (i === pas.length) {
+        bouton.textContent = 'Vérifier et envoyer';
+        EW.compte($('recu-grand'), c.converti, c.dst);
+        if (manque > 0) {
+          alerteSolde.textContent = 'Solde insuffisant : il manque ' + EW.nombre(manque, 2, 2) + ' ' + c.src + '.';
+          alerteSolde.hidden = false;
+          return;
+        }
+        bouton.disabled = false;
+        return fin();
+      }
+      var nom = pas[i][0], li = $('etape-' + nom);
+      li.classList.add('en-cours');
+      texte('f-' + nom, c.formules['f-' + nom]);
+      EW.compte($('v-' + nom), pas[i][1], pas[i][2]);
+      setTimeout(function () {
+        if (mon !== tour) return;
+        li.classList.remove('en-cours');
+        li.classList.add('on');
+        if (nom === 'apres' && manque > 0) li.classList.add('tr-etape--alerte');
+        i++;
+        suivant();
+      }, EW.reduit ? 0 : 900);
+    })();
   }
 
   ['input', 'change'].forEach(function (ev) {
@@ -179,8 +193,11 @@
     if (confirme) return;                       // deuxième passage : on envoie vraiment
     if (!dernier || typeof dlg.showModal !== 'function') return;  // sans fenêtre : envoi direct
     e.preventDefault();
-    remplirConfirmation(dernier);
-    dlg.showModal();
+    var c = dernier;
+    derouler(c, function () {
+      remplirConfirmation(c);
+      setTimeout(function () { if (dernier === c) dlg.showModal(); }, EW.reduit ? 0 : 500);
+    });
   });
 
   $('c-modifier').addEventListener('click', function () { dlg.close(); montant.focus(); });

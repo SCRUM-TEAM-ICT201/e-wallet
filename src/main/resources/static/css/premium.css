@@ -9,7 +9,7 @@ h1,h2,h3{letter-spacing:-.025em;text-wrap:balance}
 .bouton:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 12px 28px -10px var(--vert)}
 .bouton:active:not(:disabled){transform:scale(.98)}
 .bouton:disabled{box-shadow:none}
-:focus-visible{outline:2px solid var(--vert);outline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--vert);outline-offset:3px}
 .illu{display:block;width:100%;height:auto;border-radius:14px}
 .bloc .illu{margin-bottom:18px}
 .illu-large{max-width:520px;margin:0 0 24px}
