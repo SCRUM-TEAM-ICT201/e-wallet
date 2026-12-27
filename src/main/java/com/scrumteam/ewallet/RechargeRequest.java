@@ -69,6 +69,21 @@ public class RechargeRequest {
             );
         }
 
+        // Définition du montant minimum selon la devise.
+        BigDecimal montantMinimum = switch (wallet.getCurrency()) {
+            case XAF -> new BigDecimal("100");
+            case USD, EUR -> BigDecimal.ONE;
+        };
+
+        // Refus des demandes inférieures au minimum autorisé.
+        if (amount.compareTo(montantMinimum) < 0) {
+            throw new IllegalArgumentException(
+                "Le montant minimum de recharge est de "
+                + montantMinimum.toPlainString()
+                + " " + wallet.getCurrency().name()
+            );
+        }
+
         // Vérification du nombre de décimales autorisé.
         if (amount.stripTrailingZeros().scale()
                 > wallet.getCurrency().getFractionDigits()) {
