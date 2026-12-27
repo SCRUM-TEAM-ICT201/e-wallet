@@ -1,0 +1,109 @@
+/* Pages publiques : accueil, connexion, inscription. S'ajoute à app.css. */
+html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+.site { background: var(--surface); font-size: 17px; }
+.bande { padding: clamp(56px, 8vw, 104px) max(5vw, 20px, calc((100vw - 1200px) / 2)); }
+.bande h2 { max-width: 20ch; font-size: clamp(29px, 4vw, 44px); line-height: 1.1; letter-spacing: -.035em; }
+.bande .chapeau { max-width: 56ch; margin-top: 14px; color: var(--texte-doux); }
+
+.barre { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 32px; min-height: 72px; padding: 0 max(5vw, 20px, calc((100vw - 1200px) / 2)); background: var(--pan); }
+.barre nav { display: flex; gap: 4px; }
+.barre nav a { padding: 11px 12px; font-weight: 600; font-size: 15px; color: var(--pan-doux); text-decoration: none; }
+.barre nav a:hover { color: var(--texte); }
+.barre .bouton-icone:hover { background: var(--il-fond); }
+.barre .actions { flex-wrap: nowrap; margin-left: auto; }
+
+/* Ouverture : texte à gauche, téléphones à droite, coupés par le bas de la bande */
+.ouverture { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 40px; align-items: center; padding: 0 max(5vw, 20px, calc((100vw - 1200px) / 2)); overflow: hidden; background: var(--pan); }
+.ouverture > div { padding: 56px 0 72px; }
+.ouverture > svg { display: block; width: 100%; height: auto; align-self: end; }
+.ouverture h1 { font-size: clamp(36px, 5.2vw, 62px); line-height: 1.04; letter-spacing: -.045em; }
+.ouverture p { max-width: 46ch; margin-top: 22px; font-size: 18px; color: var(--pan-doux); }
+.ouverture .actions { margin-top: 32px; }
+.ouverture .note { margin-top: 24px; font-size: 14px; color: var(--pan-doux); }
+.site .ouverture .bouton, .site .ouverture .bouton-secondaire { min-height: 54px; padding: 0 26px; font-size: 16px; }
+
+.simulation { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(32px, 6vw, 88px); align-items: center; background: var(--fond); }
+.tarifs { margin: 32px 0 0; }
+.tarifs div { display: flex; justify-content: space-between; gap: 24px; padding: 14px 0; border-top: 1px solid var(--trait); }
+.tarifs dt { color: var(--texte-doux); }
+.tarifs dd { margin: 0; text-align: right; font-weight: 700; }
+.simulateur { margin: 0; padding: clamp(20px, 3vw, 32px); box-shadow: 0 24px 60px -24px light-dark(rgba(12, 40, 28, .3), #000); }
+.simulateur .details { margin: 14px 0; }
+.simulateur .bouton { margin-top: 20px; }
+.resultat { display: flex; align-items: center; height: 68px; padding: 0 14px; font-size: 30px; font-weight: 700; letter-spacing: -.02em; color: var(--vert); overflow: hidden; }
+
+.etapes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-top: 44px; }
+.etapes svg { display: block; width: 100%; height: auto; background: var(--pan); border-radius: var(--rayon); }
+.etapes h3 { margin: 20px 0 6px; font-size: 20px; }
+.etapes p { color: var(--texte-doux); }
+
+.espaces { background: var(--fond); }
+.espaces article { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 32px; align-items: center; padding: 28px 0; border-top: 1px solid var(--trait); }
+.espaces article:first-of-type { margin-top: 44px; }
+.espaces article:last-of-type { padding-bottom: 0; }
+.espaces h3 { font-size: 25px; }
+.espaces p { max-width: 46ch; margin-top: 10px; color: var(--texte-doux); }
+.espaces article svg { display: block; width: 100%; height: 260px; background: var(--pan); border-radius: var(--rayon); }
+
+.appel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 32px; color: #fff; background: #0a7352; }
+.appel p { margin-top: 12px; color: #dff3ea; }
+.appel .bouton { min-height: 56px; padding: 0 30px; font-size: 16px; color: #0b3527; background: #fff; }
+.appel .bouton:hover { background: #dcefe5; }
+.pied { display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: center; justify-content: space-between; padding: 28px max(5vw, 20px, calc((100vw - 1200px) / 2)); font-size: 14px; color: var(--texte-doux); }
+.pied .logo { color: var(--texte); }
+
+/* Connexion et inscription : formulaire à gauche, illustration entière dans un cadre à droite */
+.acces { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); min-height: 100vh; background: var(--surface); }
+.acces > div { display: flex; flex-direction: column; padding: 32px clamp(20px, 5vw, 72px); }
+.acces main { width: 100%; max-width: 430px; margin: auto; padding: 32px 0; }
+.acces h1 { font-size: 34px; letter-spacing: -.035em; }
+.acces h1 + p { margin: 8px 0 28px; color: var(--texte-doux); }
+.acces form .bouton { min-height: 52px; margin-top: 28px; }
+.acces form + p { margin-top: 24px; }
+.acces form + p a { font-weight: 700; }
+.acces header { display: flex; align-items: center; justify-content: space-between; }
+.acces > aside { position: sticky; top: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 36px; height: calc(100vh - 40px); margin: 20px 20px 20px 0; padding: 40px; background: var(--pan); border-radius: 24px; }
+.acces > aside p { max-width: 18ch; font-size: clamp(23px, 2.1vw, 30px); font-weight: 700; line-height: 1.2; letter-spacing: -.03em; text-align: center; text-wrap: balance; }
+.acces > aside div { width: 100%; max-width: 400px; animation: arrivee .7s cubic-bezier(.2, .8, .2, 1) both; }
+.acces > aside svg { display: block; width: 100%; height: auto; max-height: 56vh; }
+.acces > aside .si-marchand svg { transform: translateX(-9%); }   /* recentre la boutique */
+.acces .compact, .acces:not(:has([value="MERCHANT"]:checked)) .si-marchand, .acces:has([value="MERCHANT"]:checked) .si-client { display: none; }
+@keyframes arrivee { from { opacity: 0; transform: translateY(18px); } }
+
+.types { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0; padding: 0; border: 0; }
+.types legend { margin-top: 0; padding: 0; }
+.types label { position: relative; display: grid; gap: 2px; padding: 14px; border: 1px solid var(--trait-champ); border-radius: var(--rayon); cursor: pointer; transition: background .15s, border-color .15s; }
+.types label:hover { border-color: var(--texte); }
+.types input { position: absolute; top: 14px; right: 14px; width: 20px; height: 20px; margin: 0; accent-color: var(--action); }
+.types .i { width: 26px; height: 26px; margin-bottom: 6px; color: var(--texte-doux); }
+.types small { font-size: 13px; line-height: 1.35; color: var(--texte-doux); }
+.types label:has(:checked) { background: var(--succes-fond); border-color: var(--vert); box-shadow: inset 0 0 0 1px var(--vert); }
+.types label:has(:checked) .i { color: var(--vert); }
+.types label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+@media (max-width: 900px) {
+  .barre nav { display: none; }
+  .simulation, .espaces article { grid-template-columns: minmax(0, 1fr); }
+  .espaces article svg { grid-row: 1; height: 200px; }
+  .etapes { grid-template-columns: minmax(0, 1fr); max-width: 520px; }
+  /* Le cadre illustré passe entre le logo et le formulaire, en petit */
+  .acces { display: flex; flex-direction: column; width: 100%; max-width: 560px; margin: 0 auto; padding: 16px 20px 24px; background: var(--surface); }
+  .acces > div { display: contents; }
+  .acces > aside { position: static; order: 1; flex-direction: row; justify-content: space-between; gap: 12px; height: auto; margin: 12px 0 0; padding: 12px 12px 12px 20px; border-radius: var(--rayon); }
+  .acces > aside p { flex: 1; font-size: clamp(17px, 4.6vw, 22px); text-align: left; }
+  .acces > aside div { flex: none; width: min(42%, 200px); }
+  .acces .grand { display: none; }
+  .acces:not(:has([value="MERCHANT"]:checked)) .compact { display: block; }
+  .acces main { order: 2; max-width: none; margin: 0; padding: 28px 0; }
+  .acces small.discret { order: 3; }
+  .acces h1 { font-size: 29px; }
+  .acces h1 + p { margin-bottom: 20px; }
+}
+@media (max-width: 760px) {
+  .ouverture { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .ouverture > div { padding: 36px 0 28px; }
+  .barre { gap: 12px; }
+  .barre .actions .bouton { display: none; }
+}
+@media (max-height: 640px) and (min-width: 901px) { .acces > aside p { display: none; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

@@ -1,20 +1,43 @@
 <!DOCTYPE html>
+<!-- FR-01. Modèle : nomComplet, soldes (Map<Currency, BigDecimal>), paiements -->
 <html lang="fr" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: layout(~{::title}, ~{::main})}">
 <head><title>Espace marchand · E-Wallet</title></head>
 <body>
 <main>
-  <h1>Bienvenue, <span th:text="${nomComplet}">Marchand</span></h1>
-  <p class="sous-titre">Votre espace marchand E-Wallet.</p>
-  <section class="grille">
+  <section class="bandeau">
+    <svg th:replace="~{illustrations :: marchand}"></svg>
+    <div>
+      <h1>Bonjour <span th:text="${nomComplet}">Marchand</span></h1>
+      <p>Pour être payé, donnez votre identifiant à vos clients : <strong th:text="${utilisateur}">marchand</strong></p>
+      <div class="actions"><a class="bouton" th:href="@{/merchant/paiements}">Voir les paiements</a></div>
+    </div>
+  </section>
+  <section class="grille" aria-label="Soldes par devise">
     <article class="carte" th:each="solde : ${soldes}">
-      <div class="solde-devise" th:text="${solde.key}">XAF</div>
-      <div class="solde-montant" th:text="${#numbers.formatDecimal(solde.value, 1, 'COMMA', 2, 'POINT')}">0,00</div>
+      <div class="solde-devise" th:text="'Portefeuille ' + ${solde.key}">Portefeuille XAF</div>
+      <div class="solde-montant"><span th:replace="~{fragments :: grandMontant(${solde.value}, ${solde.key})}"></span></div>
     </article>
   </section>
   <section class="carte">
-    <h2>Activité marchande</h2>
-    <p>Les paiements et commissions seront raccordés au module marchand.</p>
+    <div class="carte-tete"><h2>Derniers paiements</h2><span th:replace="~{fragments :: exemple}"></span></div>
+    <div class="vide" th:if="${#lists.isEmpty(paiements)}"><strong>Aucun paiement reçu</strong>Les paiements de vos clients s'afficheront ici.</div>
+    <div class="tableau-conteneur" th:unless="${#lists.isEmpty(paiements)}">
+      <table class="tableau">
+        <thead><tr><th>Client</th><th>Date</th><th class="nombre">Payé</th><th>Taux</th><th class="nombre">Converti</th><th class="nombre">Commission</th><th class="nombre">Net reçu</th></tr></thead>
+        <tbody>
+          <tr th:each="p : ${paiements}">
+            <td><strong th:text="${p.sender}">Amina</strong><div class="discret">N° <span th:text="${p.id}">1</span></div></td>
+            <td class="date" th:text="${#temporals.format(p.createdAt, 'dd/MM/yyyy HH:mm')}">date</td>
+            <td class="nombre"><span th:replace="~{fragments :: montant(${p.sourceAmount}, ${p.sourceCurrency})}"></span></td>
+            <td class="discret" th:text="${p.rateLabel}">taux</td>
+            <td class="nombre"><span th:replace="~{fragments :: montant(${p.targetAmount}, ${p.targetCurrency})}"></span></td>
+            <td class="nombre">− <span th:replace="~{fragments :: montant(${p.commissionAmount}, ${p.targetCurrency})}"></span><div class="discret"><span th:replace="~{fragments :: taux(${p.commissionRate})}"></span> %</div></td>
+            <td class="nombre"><strong class="plus"><span th:replace="~{fragments :: montant(${p.receiverCredit}, ${p.targetCurrency})}"></span></strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 </main>
 </body>

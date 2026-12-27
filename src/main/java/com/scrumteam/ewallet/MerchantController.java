@@ -1,6 +1,7 @@
 
 package com.scrumteam.ewallet;
 
+import com.scrumteam.ewallet.web.SampleData;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -40,7 +41,18 @@ public class MerchantController {
         model.addAttribute("soldes",
                 walletService.getSoldes(user.getId()));
 
+        // TODO backend : derniers paiements reçus par le marchand connecté.
+        model.addAttribute("paiements", SampleData.merchantPayments());
+
         return "merchant/dashboard";
+    }
+
+    /** Paiements reçus et commissions (FR-08). */
+    @GetMapping("/paiements")
+    public String afficherPaiements(Model model) {
+        // TODO backend : paiements reçus par le marchand connecté.
+        model.addAttribute("paiements", SampleData.merchantPayments());
+        return "merchant/paiements";
     }
 
     /**

@@ -1,226 +1,138 @@
-// Page de transfert : calcul en direct (frais, taxe, conversion) et confirmation avant l'envoi.
-//
-// IMPORTANT : ce script ne sert qu'à MONTRER le détail à l'utilisateur. Le serveur refait tous les
-// calculs avec BigDecimal et décide du résultat. Les règles (2,5 % + 100 XAF, taxe 19,25 %, taux)
-// viennent de l'élément #donnees, rempli par le contrôleur.
+// Formulaire de transfert : aperçu en direct (calcul.js), erreurs près des champs, confirmation.
 (function () {
-  var EW = window.EW;
-  var form = document.getElementById('form-transfert');
-  var donnees = document.getElementById('donnees');
-  if (!EW || !form || !donnees) return;
-
-  var d = donnees.dataset;
-  function num(v, defaut) { var n = parseFloat(v); return isFinite(n) ? n : defaut; }
-
-  var pctFrais = num(d.pctFrais, 2.5);
-  var fixeXaf = num(d.fraisFixeXaf, 100);
-  var pctTaxe = num(d.pctTaxe, 19.25);
-  // Taux : combien de XAF vaut 1 unité de la devise.
-  var taux = { XAF: 1, USD: num(d.usdXaf, NaN), EUR: num(d.eurXaf, NaN) };
-  var soldes = { XAF: num(d.soldeXaf, 0), USD: num(d.soldeUsd, 0), EUR: num(d.soldeEur, 0) };
-  var tauxOk = isFinite(taux.USD) && isFinite(taux.EUR);
-
+  var form = document.getElementById('form-transfert'), E = window.EWallet;
+  if (!form || !E) return;
   function $(id) { return document.getElementById(id); }
-  var source = $('deviseSource'), cible = $('deviseCible'), montant = $('montant');
-  var suffixe = $('montant-devise'), aide = $('solde-hint'), alerteSolde = $('erreur-solde');
-  var bouton = $('bouton-envoyer');
-  var etapes = document.querySelectorAll('.tr-etape');
-  var dlg = $('confirmation');
+  var p = E.parametres(form), d = form.dataset;
+  var soldes = { XAF: E.lire(d.soldeXaf) || 0n, USD: E.lire(d.soldeUsd) || 0n, EUR: E.lire(d.soldeEur) || 0n };
+  var montant = $('montant'), source = $('deviseSource'), cible = $('deviseCible'), destinataire = $('destinataire');
+  var dialogue = $('confirmation'), courant = null;
 
-  // Devise de départ : les listes affichent le solde de chaque portefeuille.
-  [].forEach.call(source.options, function (o) {
-    o.textContent = o.value + ' — ' + EW.nombre(soldes[o.value] || 0, 0, 2);
-  });
-
-  function lireMontant() {
-    var t = montant.value.trim().replace(',', '.');
-    if (t === '') return { etat: 'vide' };
-    if (!/^\d+(\.\d{1,2})?$/.test(t) || parseFloat(t) <= 0) return { etat: 'invalide' };
-    return { etat: 'ok', valeur: parseFloat(t), texte: t };
+  function signaler(id, message) {
+    $('e-' + id).textContent = message;
+    $('e-' + id).hidden = !message;
+    $(id).setAttribute('aria-invalid', !!message);
   }
 
-  function calculer(m, src, dst) {
-    var propo = m * pctFrais / 100;
-    var fixe = fixeXaf / taux[src];               // 100 XAF converti dans la devise de départ
-    var frais = propo + fixe;
-    var taxe = frais * pctTaxe / 100;             // la taxe porte sur les frais, pas sur le montant
-    var total = m + frais + taxe;
-    var exact = m * taux[src] / taux[dst];        // seul le montant envoyé est converti
-    return {
-      m: m, src: src, dst: dst,
-      propo: propo, fixe: fixe, frais: frais, taxe: taxe, total: total,
-      exact: exact, converti: EW.arrondi2(exact),
-      apres: soldes[src] - total
-    };
+  // Étapes du calcul : elles se cochent l'une après l'autre
+  var NOMS = ['montant', 'frais', 'taxe', 'total', 'converti', 'apres'], PAS = 320;
+  var niveaux = NOMS.map(function (n) { return document.querySelector('[data-etape="' + n + '"]'); });
+  var depart = NOMS.map(function (n) { return $('f-' + n).textContent; });
+  var sansAnimation = matchMedia('(prefers-reduced-motion: reduce)'), minuteur = null;
+
+  function statut(texte, genre) {
+    $('statut').textContent = texte;
+    $('statut').className = 'statut' + (genre ? ' statut-' + genre : '');
   }
-
-  function libelleTaux(src, dst) {
-    if (src === dst) return 'Même devise : aucune conversion';
-    if (src === 'XAF') return '1 ' + dst + ' = ' + EW.nombre(taux[dst], 0, 4) + ' XAF';
-    if (dst === 'XAF') return '1 ' + src + ' = ' + EW.nombre(taux[src], 0, 4) + ' XAF';
-    return '1 ' + src + ' = ' + EW.nombre(taux[src] / taux[dst], 0, 4) + ' ' + dst;
+  function marquer(i, etat) { niveaux[i].dataset.etat = etat; }
+  function vider() {
+    clearTimeout(minuteur);
+    NOMS.forEach(function (n, i) { marquer(i, ''); $('v-' + n).textContent = '—'; $('f-' + n).textContent = depart[i]; });
+    $('v-recoit').textContent = '—';
+    $('jauge').style.width = '0';
   }
-
-  function formuleConversion(c) {
-    if (c.src === c.dst) return 'Même devise : le montant est crédité tel quel.';
-    var a = EW.nombre(c.m, 2, 2) + ' ' + c.src;
-    var fin = ' = ' + EW.nombre(c.exact, 2, 4) + ' ' + c.dst;
-    if (c.src === 'XAF') return a + ' ÷ ' + EW.nombre(taux[c.dst], 0, 4) + fin;
-    if (c.dst === 'XAF') return a + ' × ' + EW.nombre(taux[c.src], 0, 4) + fin;
-    return a + ' × ' + EW.nombre(taux[c.src], 0, 4) + ' ÷ ' + EW.nombre(taux[c.dst], 0, 4) + fin;
+  // Une étape : formule, valeur, et "refus" si le solde ne suffit pas
+  function etapes(m, c, src, dst) {
+    var n = function (v, d) { return E.nombre(v, d); }, f = function (v) { return E.format(v, 0, 4); };
+    var fixe = f(p.fixeXaf) + ' XAF' + (src === 'XAF' ? '' : ' ÷ ' + f(p.taux[src]));
+    var conversion = src === dst ? 'Même devise, sans conversion'
+      : n(m, src) + (src === 'XAF' ? '' : ' × ' + f(p.taux[src])) + (dst === 'XAF' ? '' : ' ÷ ' + f(p.taux[dst]));
+    var reste = soldes[src] - c.total;
+    return [
+      ['Saisi en ' + src, E.argent(m, src)],
+      [f(p.pctFrais) + ' % × ' + n(m, src) + ' + ' + fixe, E.argent(c.frais, src)],
+      [f(p.pctTaxe) + ' % × ' + f(c.fraisExact), E.argent(c.taxe, src)],
+      [n(m, src) + ' + ' + n(c.frais, src) + ' + ' + n(c.taxe, src), E.argent(c.total, src)],
+      [conversion, E.argent(c.converti, dst)],
+      reste < 0n ? ['Il manque', E.argent(-reste, src), true]
+        : [n(soldes[src], src) + ' − ' + n(c.total, src), E.argent(reste, src)]
+    ];
   }
-
-  // ----- Affichage -----
-  var dernier = null;
-
-  function texte(id, t) { $(id).textContent = t; }
-
-  function eteindre() {
-    [].forEach.call(etapes, function (li) { li.classList.remove('on', 'en-cours', 'tr-etape--alerte'); });
-  }
-
-  function remettreVide(etat) {
-    dernier = null;
-    tour++;
-    bouton.textContent = 'Vérifier et envoyer';
-    eteindre();
-    ['v-frais', 'v-taxe', 'v-total', 'v-conv', 'v-apres'].forEach(function (id) {
-      var el = $(id); el._val = undefined; el.textContent = '—';
-    });
-    var g = $('recu-grand'); g._val = undefined; g.textContent = '—';
-    texte('f-frais', pctFrais.toString().replace('.', ',') + ' % du montant + ' + EW.nombre(fixeXaf, 0, 2) + ' XAF de frais fixes');
-    texte('f-taxe', EW.nombre(pctTaxe, 0, 4) + ' % des frais (hypothèse de l\'exercice)');
-    texte('f-total', 'Montant + frais + taxe');
-    texte('f-conv', 'Seul le montant envoyé est converti, pas les frais');
-    texte('f-apres', 'Votre solde actuel moins le total débité');
-    texte('taux-ligne', etat === 'invalide'
-      ? 'Montant invalide : un nombre positif, avec 2 décimales au maximum.'
-      : 'Saisissez un montant pour lancer le calcul.');
-    alerteSolde.hidden = true;
-    bouton.disabled = false;
-  }
-
-  function maj() {
-    var src = source.value, dst = cible.value;
-    suffixe.textContent = src;
-    aide.textContent = 'Solde disponible : ' + EW.nombre(soldes[src] || 0, 2, 2) + ' ' + src
-      + '. Le montant est celui que vous envoyez, avant frais et taxe.';
-
-    if (!tauxOk) {
-      remettreVide('vide');
-      texte('taux-ligne', 'Les taux de change ne sont pas disponibles. Contactez l\'administrateur.');
-      bouton.disabled = true;
-      return;
-    }
-
-    var r = lireMontant();
-    if (r.etat !== 'ok') { remettreVide(r.etat); return; }
-
-    var c = calculer(r.valeur, src, dst);
-    c.texte = r.texte;
-    dernier = c;
-
-    c.formules = {
-      'f-frais': pctFrais.toString().replace('.', ',') + ' % × ' + EW.nombre(c.m, 2, 2) + ' = ' + EW.nombre(c.propo, 2, 4)
-      + ' + frais fixes ' + EW.nombre(c.fixe, 2, 4) + ' ' + src + (src !== 'XAF' ? ' (' + EW.nombre(fixeXaf, 0, 2) + ' XAF)' : ''),
-      'f-taxe': EW.nombre(pctTaxe, 0, 4) + ' % × ' + EW.nombre(c.frais, 2, 4) + ' (les frais)',
-      'f-total': EW.nombre(c.m, 2, 2) + ' + ' + EW.nombre(c.frais, 2, 4) + ' + ' + EW.nombre(c.taxe, 2, 4),
-      'f-conv': formuleConversion(c),
-      'f-apres': EW.nombre(soldes[src], 2, 2) + ' − ' + EW.nombre(c.total, 2, 4)
-    };
-    remettreVide('ok');
-    dernier = c;
-    texte('taux-ligne', 'Cliquez sur « Vérifier et envoyer » pour lancer le calcul.');
-  }
-
-  // Le flux descend : chaque étape s'affiche, puis se coche.
-  var tour = 0;
-  function derouler(c, fin) {
-    var mon = ++tour, i = 0;
-    var pas = [['frais', c.frais, c.src], ['taxe', c.taxe, c.src], ['total', c.total, c.src],
-               ['conv', c.converti, c.dst], ['apres', EW.arrondi2(c.apres), c.src]];
-    var manque = c.total - soldes[c.src];
-    bouton.disabled = true;
-    bouton.textContent = 'Calcul en cours…';
-    texte('taux-ligne', c.src === c.dst ? libelleTaux(c.src, c.dst) : 'Taux utilisé : ' + libelleTaux(c.src, c.dst));
-    (function suivant() {
-      if (mon !== tour) return;                 // la saisie a changé : on abandonne
-      if (i === pas.length) {
-        bouton.textContent = 'Vérifier et envoyer';
-        EW.compte($('recu-grand'), c.converti, c.dst);
-        if (manque > 0) {
-          alerteSolde.textContent = 'Solde insuffisant : il manque ' + EW.nombre(manque, 2, 2) + ' ' + c.src + '.';
-          alerteSolde.hidden = false;
-          return;
-        }
-        bouton.disabled = false;
-        return fin();
+  function derouler(liste, pas, fin) {
+    var i = 0;
+    vider();
+    function suivante() {
+      if (i > 0) {
+        marquer(i - 1, liste[i - 1][2] ? 'refus' : 'fait');
+        $('v-' + NOMS[i - 1]).textContent = liste[i - 1][1];
+        if (NOMS[i - 1] === 'converti') $('v-recoit').textContent = liste[i - 1][1];
+        $('jauge').style.width = i / NOMS.length * 100 + '%';
       }
-      var nom = pas[i][0], li = $('etape-' + nom);
-      li.classList.add('en-cours');
-      texte('f-' + nom, c.formules['f-' + nom]);
-      EW.compte($('v-' + nom), pas[i][1], pas[i][2]);
-      setTimeout(function () {
-        if (mon !== tour) return;
-        li.classList.remove('en-cours');
-        li.classList.add('on');
-        if (nom === 'apres' && manque > 0) li.classList.add('tr-etape--alerte');
-        i++;
-        suivant();
-      }, EW.reduit ? 0 : 900);
-    })();
+      if (i === NOMS.length) return fin();
+      marquer(i, 'encours');
+      $('f-' + NOMS[i]).textContent = liste[i][0];
+      i++;
+      if (pas) minuteur = setTimeout(suivante, pas); else suivante();
+    }
+    suivante();
   }
 
-  ['input', 'change'].forEach(function (ev) {
-    montant.addEventListener(ev, maj);
-    source.addEventListener(ev, maj);
-    cible.addEventListener(ev, maj);
+  function actualiser(immediat) {
+    var src = source.value, dst = cible.value, m = E.lire(montant.value);
+    var erreur = E.controler(p, montant.value, src, dst), c = null;
+    courant = null;
+    $('solde').textContent = 'Disponible : ' + E.argent(soldes[src], src);
+    $('maximum').hidden = !p.taux[src] || E.maximum(p, soldes[src], src) === 0n;
+    $('v-taux').textContent = E.libelleTaux(p, src, dst);
+    vider();
+    if (erreur) statut('Saisie à corriger', 'refuse');
+    else if (!m) statut('En attente d\'un montant');
+    else {
+      c = E.calculer(p, m, src, dst);
+      var liste = etapes(m, c, src, dst), manque = c.total > soldes[src];
+      if (manque) erreur = 'Solde insuffisant : il manque ' + E.argent(c.total - soldes[src], src) + ', frais et taxe compris.';
+      else courant = { montant: E.argent(m, src), couts: E.argent(c.frais + c.taxe, src), total: E.argent(c.total, src), converti: E.argent(c.converti, dst), etapes: liste };
+      var fin = function () {
+        if (d.envoye) statut('Envoyé', 'approuve');
+        else if (manque) statut('Solde insuffisant', 'refuse');
+        else statut('Prêt à envoyer', 'approuve');
+      };
+      if (immediat === true || sansAnimation.matches) derouler(liste, 0, fin);
+      else {
+        statut('Calcul en cours', 'attente');
+        minuteur = setTimeout(function () { derouler(liste, PAS, fin); }, 250);   // laisse finir la frappe
+      }
+    }
+    signaler('montant', d.envoye ? '' : erreur);
+  }
+
+  form.addEventListener('input', function (e) { if (e.target !== destinataire) actualiser(); });
+  destinataire.addEventListener('input', function () { signaler('destinataire', ''); });
+  document.querySelectorAll('[data-destinataire]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      destinataire.value = b.dataset.destinataire;
+      signaler('destinataire', '');
+      montant.focus();
+    });
   });
-
-  // ----- Confirmation avant l'envoi -----
-  var confirme = false;
-
-  function remplirConfirmation(c) {
-    texte('c-destinataire', $('destinataire').value.trim());
-    texte('c-envoye', EW.montant(c.m, c.src));
-    texte('c-fraistaxe', EW.montant(c.frais + c.taxe, c.src));
-    texte('c-total', EW.montant(c.total, c.src));
-    texte('c-recu', EW.montant(c.converti, c.dst));
-    texte('c-taux', libelleTaux(c.src, c.dst));
-  }
+  $('maximum').addEventListener('click', function () {
+    montant.value = E.nombre(E.maximum(p, soldes[source.value], source.value), source.value);
+    actualiser();
+  });
 
   form.addEventListener('submit', function (e) {
-    if (confirme) return;                       // deuxième passage : on envoie vraiment
-    if (!dernier || typeof dlg.showModal !== 'function') return;  // sans fenêtre : envoi direct
     e.preventDefault();
-    var c = dernier;
-    derouler(c, function () {
-      remplirConfirmation(c);
-      setTimeout(function () { if (dernier === c) dlg.showModal(); }, EW.reduit ? 0 : 500);
+    var sansNom = destinataire.value.trim() === '';
+    if (sansNom) signaler('destinataire', 'Indiquez à qui envoyer l\'argent.');
+    if (!courant && montant.value.trim() === '') signaler('montant', 'Saisissez le montant à envoyer.');
+    if (sansNom) return destinataire.focus();
+    if (!courant) return montant.focus();
+    $('c-destinataire').textContent = destinataire.value.trim();
+    ['montant', 'couts', 'total', 'converti'].forEach(function (n) { $('c-' + n).textContent = courant[n]; });
+    dialogue.showModal();
+  });
+  $('c-modifier').addEventListener('click', function () { dialogue.close(); });
+  $('c-confirmer').addEventListener('click', function () {
+    dialogue.close();
+    form.inert = true;
+    statut('Envoi en cours', 'attente');
+    $('calcul').scrollIntoView({ block: 'nearest', behavior: sansAnimation.matches ? 'auto' : 'smooth' });
+    derouler(courant.etapes, sansAnimation.matches ? 0 : PAS, function () {
+      // Le serveur attend un nombre sans espace, avec un point
+      montant.value = montant.value.replace(/[\s\u00a0\u202f]/g, '').replace(',', '.');
+      window.EWalletUI.occuper(form);
+      form.submit();
     });
   });
-
-  $('c-modifier').addEventListener('click', function () { dlg.close(); montant.focus(); });
-
-  $('c-confirmer').addEventListener('click', function () {
-    confirme = true;
-    montant.value = dernier.texte;              // le serveur reçoit un nombre avec un point : 2500.50
-    dlg.close();
-    bouton.disabled = true;
-    bouton.textContent = 'Envoi en cours…';
-    window.animerEnvoi ? window.animerEnvoi(function () { form.submit(); }) : form.submit();
-  });
-
-  // Retour arrière du navigateur : on remet le formulaire à l'état normal.
-  window.addEventListener('pageshow', function (e) {
-    if (e.persisted) {
-      confirme = false;
-      bouton.disabled = false;
-      bouton.textContent = 'Vérifier et envoyer';
-      maj();
-    }
-  });
-
-  remettreVide('vide');
-  maj();
+  addEventListener('pageshow', function () { form.inert = false; actualiser(true); });
 })();

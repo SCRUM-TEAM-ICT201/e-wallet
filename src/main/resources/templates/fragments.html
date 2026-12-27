@@ -1,127 +1,108 @@
 <!DOCTYPE html>
 <!--
-  ÉLÉMENTS COMMUNS À TOUTES LES PAGES (une seule source, à modifier ici uniquement) :
-    fond          fond animé identique partout
-    navPublique   barre de navigation transparente des pages d'accueil (connexion, inscription)
-    navApp        barre de navigation des pages connectées, selon le rôle de l'utilisateur
-    visuel        panneau d'illustration à côté des formulaires
-
-  Utilisation : <div th:replace="~{fragments :: fond}"></div>
+  Éléments communs :
+    icones, i(nom)        jeu d'icônes et appel d'une icône
+    logo(lien)            logo
+    navApp                navigation des espaces connectés, selon le rôle
+    theme                 bouton clair / sombre
+    exemple               étiquette « Données d'exemple »
+    montant(v, d)         montant au format français ; d est une Currency
+    grandMontant(v, d)    idem, devise en petit
+    taux(v)               nombre sans zéros inutiles
+    operations(liste)     liste d'opérations (List<TransactionView>) menant aux reçus
 -->
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <body>
+  <svg th:fragment="icones" xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-accueil" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-envoyer" viewBox="0 0 24 24"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></symbol>
+    <symbol id="i-historique" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+    <symbol id="i-recharge" viewBox="0 0 24 24"><path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11M12 10.500v6M9 13.500h6"/></symbol>
+    <symbol id="i-taux" viewBox="0 0 24 24"><path d="M4 8h15l-4-4M20 16H5l4 4"/></symbol>
+    <symbol id="i-rapport" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-4M12 16V6M17 16v-7"/></symbol>
+    <symbol id="i-marchand" viewBox="0 0 24 24"><path d="M5 11v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8M3 9l2-5h14l2 5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM10 20v-5h4v5"/></symbol>
+    <symbol id="i-quitter" viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/></symbol>
+    <symbol id="i-sortie" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></symbol>
+    <symbol id="i-entree" viewBox="0 0 24 24"><path d="M17 7L7 17M15 17H7V9"/></symbol>
+    <symbol id="i-suite" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="i-retour" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+    <symbol id="i-imprimer" viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v6H7z"/></symbol>
+    <symbol id="i-oeil" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-coche" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol>
+    <symbol id="i-fermer" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-alerte" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.500v5.500M12 16.500h.01"/></symbol>
+    <symbol id="i-client" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 6 0 0 1 16 0"/></symbol>
+    <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></symbol>
+  </svg>
 
-  <!-- ===== Fond animé ===== -->
-  <div th:fragment="fond" class="fond" aria-hidden="true">
-    <span class="lueur"></span>
-    <span class="piece" style="--x:5%;  --t:58px; --d:19s; --r:-3s">XAF</span>
-    <span class="piece" style="--x:15%; --t:40px; --d:23s; --r:-12s">$</span>
-    <span class="piece" style="--x:26%; --t:52px; --d:17s; --r:-7s">EUR</span>
-    <span class="piece" style="--x:37%; --t:36px; --d:21s; --r:-15s">F</span>
-    <span class="piece" style="--x:48%; --t:64px; --d:25s; --r:-9s">USD</span>
-    <span class="piece" style="--x:59%; --t:42px; --d:20s; --r:-1s">€</span>
-    <span class="piece" style="--x:69%; --t:56px; --d:22s; --r:-17s">XAF</span>
-    <span class="piece" style="--x:79%; --t:38px; --d:18s; --r:-10s">$</span>
-    <span class="piece" style="--x:88%; --t:60px; --d:24s; --r:-5s">EUR</span>
-    <span class="piece" style="--x:95%; --t:34px; --d:16s; --r:-13s">F</span>
-  </div>
+  <svg th:fragment="i(nom)" class="i" aria-hidden="true"><use th:href="'#i-' + ${nom}"></use></svg>
 
-  <!-- ===== Navigation des pages publiques (transparente) ===== -->
-  <header th:fragment="navPublique" class="nav">
-    <a class="logo" th:href="@{/login}">E-Wallet</a>
+  <button th:fragment="theme" type="button" class="bouton-icone" data-theme-bascule aria-label="Changer de thème" title="Changer de thème"><svg th:replace="~{fragments :: i('theme')}"></svg></button>
 
-    <nav class="nav-liens" aria-label="Sections de la page">
-      <a th:href="@{/login#fonctionnement}">Fonctionnement</a>
-      <a th:href="@{/login#calculs}">Calculs</a>
-      <a th:href="@{/login#espaces}">Espaces</a>
-    </nav>
+  <a th:fragment="logo(lien)" class="logo" th:href="${lien}">
+    <svg viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#10b981"/><path d="M7 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2h11" fill="none" stroke="#04130d" stroke-width="2.200" stroke-linecap="round"/><circle cx="19" cy="16.500" r="1.600" fill="#04130d"/></svg>
+    <span>E-Wallet</span>
+  </a>
 
-    <div class="nav-actions">
-      <button type="button" class="bascule" data-bascule-theme aria-label="Changer de thème (sombre ou clair)">
-        <svg class="icone-soleil" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
-        <svg class="icone-lune" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
-      </button>
-      <a class="bouton-secondaire nav-connexion" th:href="@{/login}">Se connecter</a>
-      <a class="bouton" th:href="@{/inscription}">Créer un compte</a>
-    </div>
-  </header>
-
-  <!-- ===== Navigation des pages connectées (chaque rôle ne voit que son espace) =====
-       La variable "role" (CLIENT, MERCHANT ou ADMIN) et "utilisateur" viennent d'un
-       @ControllerAdvice de la Squad B (voir le message d'explication). -->
-  <header th:fragment="navApp" class="nav">
-    <a class="logo" th:href="@{/}">E-Wallet</a>
-
+  <header th:fragment="navApp" class="lateral">
+    <a th:replace="~{fragments :: logo(@{/})}"></a>
     <nav class="menu" aria-label="Navigation principale">
-
-      <!-- Navigation du client -->
       <th:block th:if="${role == 'CLIENT'}">
-    <a th:href="@{/client/dashboard}">Mon espace</a>
-    <a th:href="@{/client/historique}">Historique</a>
-    <a th:href="@{/client/transfert}">Envoyer</a>
-    <a th:href="@{/client/recharges}">Recharger</a>
-</th:block>
-      <!-- Navigation du marchand -->
-      <a th:if="${role == 'MERCHANT'}"
-        th:href="@{/merchant/dashboard}">
-          Mon espace
-      </a>
-
-      <!-- Navigation de l'administrateur -->
-      <th:block th:if="${role == 'ADMIN'}">
-          <a th:href="@{/admin/dashboard}">Administration</a>
-          <a th:href="@{/admin/taux}">Taux de change</a>
-          <a th:href="@{/admin/recharges}">Recharges</a>
+        <a th:href="@{/client/dashboard}" th:aria-current="${#strings.startsWith(chemin, '/client/dashboard')} ? 'page'"><svg th:replace="~{fragments :: i('accueil')}"></svg>Accueil</a>
+        <a th:href="@{/client/transfert}" th:aria-current="${#strings.startsWith(chemin, '/client/transfert')} ? 'page'"><svg th:replace="~{fragments :: i('envoyer')}"></svg>Envoyer</a>
+        <a th:href="@{/client/historique}" th:aria-current="${#strings.startsWith(chemin, '/client/historique') or #strings.startsWith(chemin, '/client/recu')} ? 'page'"><svg th:replace="~{fragments :: i('historique')}"></svg>Historique</a>
+        <a th:href="@{/client/recharges}" th:aria-current="${#strings.startsWith(chemin, '/client/recharges')} ? 'page'"><svg th:replace="~{fragments :: i('recharge')}"></svg>Recharger</a>
       </th:block>
-
-  </nav>
-
-    <div class="nav-actions">
-      <span class="utilisateur" th:if="${utilisateur}" th:text="${utilisateur}">Utilisateur</span>
-      <button type="button" class="bascule" data-bascule-theme aria-label="Changer de thème (sombre ou clair)">
-        <svg class="icone-soleil" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
-        <svg class="icone-lune" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
-      </button>
-      <!-- Déconnexion : POST /logout (le jeton CSRF est ajouté par th:action) -->
-      <form class="deconnexion" th:action="@{/logout}" method="post">
-        <button type="submit" class="bouton-secondaire">Se déconnecter</button>
+      <th:block th:if="${role == 'MERCHANT'}">
+        <a th:href="@{/merchant/dashboard}" th:aria-current="${#strings.startsWith(chemin, '/merchant/dashboard')} ? 'page'"><svg th:replace="~{fragments :: i('accueil')}"></svg>Accueil</a>
+        <a th:href="@{/merchant/paiements}" th:aria-current="${#strings.startsWith(chemin, '/merchant/paiements')} ? 'page'"><svg th:replace="~{fragments :: i('marchand')}"></svg>Paiements</a>
+      </th:block>
+      <th:block th:if="${role == 'ADMIN'}">
+        <a th:href="@{/admin/dashboard}" th:aria-current="${#strings.startsWith(chemin, '/admin/dashboard')} ? 'page'"><svg th:replace="~{fragments :: i('accueil')}"></svg>Comptes</a>
+        <a th:href="@{/admin/recharges}" th:aria-current="${#strings.startsWith(chemin, '/admin/recharges')} ? 'page'"><svg th:replace="~{fragments :: i('recharge')}"></svg>Recharges</a>
+        <a th:href="@{/admin/taux}" th:aria-current="${#strings.startsWith(chemin, '/admin/taux')} ? 'page'"><svg th:replace="~{fragments :: i('taux')}"></svg>Taux</a>
+        <a th:href="@{/admin/rapports}" th:aria-current="${#strings.startsWith(chemin, '/admin/rapports')} ? 'page'"><svg th:replace="~{fragments :: i('rapport')}"></svg>Rapports</a>
+      </th:block>
+    </nav>
+    <div class="compte">
+      <div>
+        <strong th:text="${utilisateur}">utilisateur</strong>
+        <span th:text="${role == 'ADMIN'} ? 'Administrateur' : (${role == 'MERCHANT'} ? 'Marchand' : 'Client')">Client</span>
+      </div>
+      <button th:replace="~{fragments :: theme}"></button>
+      <form th:action="@{/logout}" method="post">
+        <button type="submit" class="bouton-icone" aria-label="Se déconnecter" title="Se déconnecter"><svg th:replace="~{fragments :: i('quitter')}"></svg></button>
       </form>
     </div>
   </header>
 
-  <!-- ===== Panneau d'illustration à côté des formulaires =====
-       Pour ajouter une photo : voir le commentaire en haut de login.css -->
-  <aside th:fragment="visuel" class="visuel" aria-label="Illustration d'un transfert d'argent">
-    <div class="visuel-cercles" aria-hidden="true"><span></span><span></span><span></span></div>
+  <span th:fragment="exemple" class="statut statut-attente" title="Cette page n'est pas encore reliée à la base de données">Données d'exemple</span>
 
-    <div class="visuel-cartes" aria-hidden="true">
-      <div class="vcarte vcarte-1">
-        <div class="vcarte-tete">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
-          Transfert envoyé <em>exemple</em>
-        </div>
-        <div class="vcarte-montants"><strong>10 000 XAF</strong><span>→</span><strong>16,67 USD</strong></div>
-        <div class="vcarte-pied">Amina vers Daniel</div>
-      </div>
-      <div class="vcarte vcarte-2">
-        <div class="vcarte-titre">Détail du calcul</div>
-        <div class="vcarte-lignes">
-          <p><span>Frais</span><span>350 XAF</span></p>
-          <p><span>Taxe</span><span>67,375 XAF</span></p>
-          <p><span>Taux</span><span>1 USD = 600 XAF</span></p>
-        </div>
-      </div>
-      <div class="vcarte vcarte-3">
-        <div class="vcarte-titre">Solde XAF</div>
-        <div class="vcarte-solde">239 582,63</div>
-      </div>
-    </div>
+  <span th:fragment="montant(v, d)" class="montant"
+        th:text="${v == null} ? '—' : ${#numbers.formatDecimal(v, 1, 'WHITESPACE', d.fractionDigits, 'COMMA') + ' ' + d}">0 XAF</span>
 
-    <div class="visuel-texte">
-      <h2>Envoyez de l'argent, en toute transparence.</h2>
-      <p>Un portefeuille pour chaque devise : XAF, USD et EUR.</p>
-    </div>
-  </aside>
+  <span th:fragment="grandMontant(v, d)" class="montant"><th:block
+        th:text="${#numbers.formatDecimal(v, 1, 'WHITESPACE', d.fractionDigits, 'COMMA')}">0</th:block> <small th:text="${d}">XAF</small></span>
 
+  <span th:fragment="taux(v)" class="montant"
+        th:text="${v == null} ? '—' : ${#strings.replace(v.stripTrailingZeros().toPlainString(), '.', ',')}">600</span>
+
+  <ul th:fragment="operations(liste)" class="operations">
+    <li th:each="t : ${liste}">
+      <a th:href="@{/client/recu/{id}(id=${t.id})}">
+        <span class="rond" th:classappend="${t.incoming} ? 'entree'"><svg th:replace="~{fragments :: i(${t.incoming ? 'entree' : (t.type.name() == 'MERCHANT_PAYMENT' ? 'marchand' : 'sortie')})}"></svg></span>
+        <span>
+          <strong th:text="${t.incoming ? t.sender : t.receiver}">Daniel</strong>
+          <span class="discret"><th:block th:text="${t.incoming ? 'Transfert reçu' : (t.type.name() == 'MERCHANT_PAYMENT' ? 'Paiement marchand' : 'Transfert envoyé')}">Transfert</th:block>,
+            <span class="date" th:text="${#temporals.format(t.createdAt, 'dd/MM/yyyy HH:mm')}">date</span></span>
+        </span>
+        <span class="montants">
+          <strong class="montant" th:classappend="${t.incoming} ? 'plus'"><th:block th:text="${t.incoming ? '+' : '−'}">−</th:block> <th:block th:if="${t.incoming}"><span th:replace="~{fragments :: montant(${t.receiverCredit}, ${t.targetCurrency})}"></span></th:block><th:block th:unless="${t.incoming}"><span th:replace="~{fragments :: montant(${t.senderDebit}, ${t.sourceCurrency})}"></span></th:block></strong>
+          <span class="discret secondaire" th:unless="${t.incoming}">dont frais et taxe <span th:replace="~{fragments :: montant(${t.totalFee.add(t.taxAmount)}, ${t.sourceCurrency})}"></span></span>
+          <span class="discret secondaire" th:if="${t.incoming}" th:text="${t.rateLabel}">taux</span>
+        </span>
+      </a>
+    </li>
+  </ul>
 </body>
 </html>
