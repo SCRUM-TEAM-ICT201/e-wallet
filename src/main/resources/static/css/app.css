@@ -470,7 +470,253 @@ h1, h2, h3 { letter-spacing: -.02em; }
   .fond .piece { display: none; }
   .js .revele { opacity: 1; transform: none; }
 }
-/* ===================== HISTORIQUE DES TRANSACTIONS ===================== */
+/* ===================== RECU PROFESSIONNEL ===================== */
+
+.ticket-transaction {
+  max-width: 680px;
+  margin: 30px auto;
+  padding: 35px;
+  border-radius: 18px;
+}
+
+.recu-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.recu-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.recu-logo-icon {
+  width: 45px;
+  height: 45px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--couleur-principale);
+  color: white;
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.recu-logo h2 {
+  margin: 0;
+  font-size: 21px;
+}
+
+.recu-logo div span {
+  font-size: 12px;
+  color: var(--texte-doux);
+}
+
+.recu-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--texte-doux);
+}
+
+.recu-statut {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin: 25px 0;
+  color: #16834a;
+  font-weight: 700;
+}
+
+.recu-check {
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #e4f6eb;
+  font-weight: 800;
+}
+
+.recu-montant {
+  text-align: center;
+  padding: 20px 10px;
+}
+
+.recu-montant p {
+  color: var(--texte-doux);
+  font-size: 14px;
+}
+
+.recu-montant h1 {
+  font-size: 38px;
+  margin: 12px 0;
+  font-weight: 800;
+}
+
+.recu-montant h1 span {
+  font-size: 18px;
+  color: var(--texte-doux);
+}
+
+.recu-date {
+  font-size: 13px !important;
+}
+
+.recu-reference {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 18px 0;
+}
+
+.recu-reference span,
+.recu-personne span {
+  font-size: 11px;
+  color: var(--texte-doux);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.recu-reference strong {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.recu-details,
+.recu-participants {
+  padding: 20px 0;
+}
+
+.recu-details h3,
+.recu-participants h3 {
+  font-size: 17px;
+  margin-bottom: 20px;
+}
+
+.recu-ligne {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 13px 0;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.15);
+  font-size: 14px;
+}
+
+.recu-ligne:last-child {
+  border-bottom: none;
+}
+
+.recu-ligne span {
+  color: var(--texte-doux);
+}
+
+.recu-ligne strong {
+  text-align: right;
+}
+
+.recu-valide {
+  color: #16834a;
+}
+
+.recu-personne {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 18px 0;
+}
+
+.recu-avatar {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(128, 128, 128, 0.12);
+  font-weight: 800;
+}
+
+.recu-personne div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.recu-personne strong {
+  font-size: 14px;
+}
+
+.recu-footer {
+  text-align: center;
+  margin-top: 25px;
+  padding-top: 20px;
+  border-top: 1px dashed rgba(128, 128, 128, 0.35);
+}
+
+.recu-footer p {
+  color: var(--texte-doux);
+  font-size: 13px;
+  margin-top: 7px;
+}
+
+.ticket-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+@media (max-width: 600px) {
+  .ticket-transaction {
+    padding: 20px;
+  }
+
+  .recu-montant h1 {
+    font-size: 30px;
+  }
+
+  .recu-reference {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .recu-ligne {
+    font-size: 13px;
+  }
+
+  .ticket-actions {
+    flex-direction: column;
+  }
+
+  .ticket-actions .bouton {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+@media print {
+  .historique-header,
+  .ticket-actions {
+    display: none !important;
+  }
+
+  .ticket-transaction {
+    max-width: 100%;
+    margin: 0;
+    box-shadow: none !important;
+    border: 1px solid #ddd;
+  }
+}
+/* =====================================================
+   HISTORIQUE DES TRANSACTIONS
+===================================================== */
 
 .historique-page {
   width: 100%;
@@ -500,29 +746,50 @@ h1, h2, h3 { letter-spacing: -.02em; }
   margin-top: 24px;
 }
 
+.historique-filtres h2 {
+  margin-bottom: 22px;
+}
+
 .historique-form {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr auto;
   align-items: end;
-  gap: 16px;
+  gap: 18px;
 }
 
 .historique-form > div {
-  flex: 1;
-  min-width: 180px;
+  min-width: 0;
 }
 
 .historique-form label {
   display: block;
-  margin-bottom: 8px;
+  margin-bottom: 9px;
   color: var(--texte-doux);
   font-size: 14px;
+  font-weight: 600;
+}
+
+.historique-form .champ {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 10px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.historique-form .champ:focus {
+  outline: none;
+  border-color: var(--couleur-principale);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.07);
 }
 
 .historique-actions {
   display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
+  align-items: end;
+}
+
+.historique-actions .bouton {
+  min-height: 46px;
+  white-space: nowrap;
 }
 
 .historique-table {
@@ -537,9 +804,250 @@ h1, h2, h3 { letter-spacing: -.02em; }
   margin-bottom: 18px;
 }
 
+.historique-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.historique-table tbody tr {
+  transition: background-color 0.2s ease;
+}
+
+.historique-table tbody tr:hover {
+  background-color: rgba(0, 0, 0, 0.035);
+}
+
 .historique-retour {
   margin-top: 24px;
   margin-bottom: 20px;
+}
+
+/* Liens vers les reçus */
+
+.lien-detail {
+  color: var(--couleur-principale);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.lien-detail:hover {
+  text-decoration: underline;
+}
+
+/* =====================================================
+   RECU PROFESSIONNEL
+===================================================== */
+
+.ticket-transaction {
+  max-width: 680px;
+  margin: 30px auto;
+  padding: 35px;
+  border-radius: 18px;
+}
+
+.recu-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.recu-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.recu-logo-icon {
+  width: 45px;
+  height: 45px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--couleur-principale);
+  color: white;
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.recu-logo h2 {
+  margin: 0;
+  font-size: 21px;
+}
+
+.recu-logo div span {
+  font-size: 12px;
+  color: var(--texte-doux);
+}
+
+.recu-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--texte-doux);
+}
+
+.recu-statut {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin: 25px 0;
+  color: #16834a;
+  font-weight: 700;
+}
+
+.recu-check {
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #e4f6eb;
+  font-weight: 800;
+}
+
+.recu-montant {
+  text-align: center;
+  padding: 20px 10px;
+}
+
+.recu-montant p {
+  color: var(--texte-doux);
+  font-size: 14px;
+}
+
+.recu-montant h1 {
+  font-size: 38px;
+  margin: 12px 0;
+  font-weight: 800;
+}
+
+.recu-montant h1 span {
+  font-size: 18px;
+  color: var(--texte-doux);
+}
+
+.recu-date {
+  font-size: 13px !important;
+}
+
+.recu-reference {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 18px 0;
+}
+
+.recu-reference span,
+.recu-personne span {
+  font-size: 11px;
+  color: var(--texte-doux);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.recu-reference strong {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.recu-details,
+.recu-participants {
+  padding: 20px 0;
+}
+
+.recu-details h3,
+.recu-participants h3 {
+  font-size: 17px;
+  margin-bottom: 20px;
+}
+
+.recu-ligne {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 13px 0;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.15);
+  font-size: 14px;
+}
+
+.recu-ligne:last-child {
+  border-bottom: none;
+}
+
+.recu-ligne span {
+  color: var(--texte-doux);
+}
+
+.recu-ligne strong {
+  text-align: right;
+}
+
+.recu-valide {
+  color: #16834a;
+}
+
+.recu-personne {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 18px 0;
+}
+
+.recu-avatar {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(128, 128, 128, 0.12);
+  font-weight: 800;
+}
+
+.recu-personne div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.recu-personne strong {
+  font-size: 14px;
+}
+
+.recu-footer {
+  text-align: center;
+  margin-top: 25px;
+  padding-top: 20px;
+  border-top: 1px dashed rgba(128, 128, 128, 0.35);
+}
+
+.recu-footer p {
+  color: var(--texte-doux);
+  font-size: 13px;
+  margin-top: 7px;
+}
+
+.ticket-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (max-width: 900px) {
+  .historique-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 600px) {
@@ -552,7 +1060,224 @@ h1, h2, h3 { letter-spacing: -.02em; }
     flex-direction: column;
   }
 
-  .historique-form > div {
-    min-width: 100%;
+  .historique-form {
+    grid-template-columns: 1fr;
+  }
+
+  .historique-actions .bouton {
+    width: 100%;
+  }
+
+  .ticket-transaction {
+    padding: 20px;
+  }
+
+  .recu-montant h1 {
+    font-size: 30px;
+  }
+
+  .recu-reference {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .recu-ligne {
+    font-size: 13px;
+  }
+
+  .ticket-actions {
+    flex-direction: column;
+  }
+
+  .ticket-actions .bouton {
+    width: 100%;
+    text-align: center;
   }
 }
+
+/* =====================================================
+   IMPRESSION DU RECU
+===================================================== */
+
+@media print {
+  .historique-header,
+  .ticket-actions {
+    display: none !important;
+  }
+
+  .ticket-transaction {
+    max-width: 100%;
+    margin: 0;
+    box-shadow: none !important;
+    border: 1px solid #ddd;
+  }
+}
+/* Aide sous le champ de recherche */
+.aide-recherche {
+    display: block;
+    margin-top: 7px;
+    color: var(--texte-doux);
+    font-size: 12px;
+}
+
+.historique-filtres h2 {
+    font-size: 20px;
+    margin-bottom: 22px;
+}
+
+.historique-form .champ {
+    background-color: #fff;
+    padding: 12px 14px;
+}
+/* =====================================================
+   AMELIORATION VISUELLE - HISTORIQUE
+===================================================== */
+
+/* Statistiques */
+.historique-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 24px;
+}
+
+.historique-stats .carte {
+    min-height: 130px;
+    padding: 24px;
+}
+
+/* Zone de recherche */
+.historique-filtres {
+    margin-top: 28px;
+    padding: 26px;
+}
+
+.historique-filtres h2 {
+    font-size: 20px;
+    margin-bottom: 24px;
+}
+
+.historique-form {
+    display: grid;
+    grid-template-columns: minmax(260px, 2fr) minmax(160px, 1fr) minmax(150px, 1fr) auto;
+    align-items: end;
+    gap: 20px;
+}
+
+.historique-form > div {
+    min-width: 0;
+}
+
+.historique-form label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--texte);
+}
+
+.historique-form .champ {
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
+    background: var(--fond);
+    border: 1px solid var(--bordure);
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+.historique-form .champ:focus {
+    border-color: var(--vert);
+    outline: none;
+}
+
+.aide-recherche {
+    display: block;
+    margin-top: 8px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--texte-doux);
+}
+
+.historique-actions {
+    display: flex;
+    align-items: end;
+}
+
+.historique-actions .bouton {
+    height: 48px;
+    white-space: nowrap;
+}
+
+/* Tableau des transactions */
+.historique-table {
+    margin-top: 28px;
+    padding: 24px;
+}
+
+.historique-table-header {
+    margin-bottom: 22px;
+}
+
+.historique-table table {
+    width: 100%;
+    min-width: 700px;
+    border-collapse: collapse;
+}
+
+.historique-table .tableau th {
+    padding: 16px 14px;
+    background: var(--fond);
+}
+
+.historique-table .tableau td {
+    padding: 16px 14px;
+    vertical-align: middle;
+}
+
+.historique-table tbody tr:hover {
+    background: var(--fond);
+}
+
+.lien-detail {
+    color: var(--vert);
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.lien-detail:hover {
+    text-decoration: underline;
+}
+
+/* Adaptation tablette */
+@media (max-width: 1000px) {
+    .historique-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .historique-actions .bouton {
+        width: 100%;
+    }
+}
+
+/* Adaptation téléphone */
+@media (max-width: 600px) {
+    .historique-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .historique-form {
+        grid-template-columns: 1fr;
+    }
+
+    .historique-filtres,
+    .historique-table {
+        padding: 18px;
+    }
+
+    .historique-header h1 {
+        font-size: 24px;
+    }
+}
+
