@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+
+<head>
+    <title>Reçu de transaction · E-Wallet</title>
+</head>
+
+<body>
+
+<main class="historique-page">
+  <script th:src="@{/js/recu.js}" defer></script>
+  <ol class="ev-pas"><li class="actif">Saisie</li><li class="actif">Confirmation</li><li class="actif">Reçu</li></ol>
+  <header class="ev-hero rc-hero"><img th:src="@{/img/banniere-recu.svg}" src="/img/banniere-recu.svg" alt=""><div><h1>Reçu</h1><p>La preuve détaillée de votre transaction.</p></div></header>
+  <article th:if="${idTransaction == 1}" class="rc-ticket apparait">
+    <div class="rc-coche" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></div>
+    <p class="rc-etat">Recharge effectuée</p>
+    <p class="rc-grand">50 000 XAF</p>
+    <dl class="rc-liste revele"><div class="rc-ligne"><dt>Numéro de transaction</dt><dd>TRX-2026-001</dd></div><div class="rc-ligne"><dt>Date</dt><dd>26/12/2026</dd></div><div class="rc-ligne"><dt>Type</dt><dd>Recharge</dd></div></dl><hr class="rc-sep"><dl class="rc-liste revele"><div class="rc-ligne rc-ligne--fort"><dt>Montant crédité</dt><dd>50 000 XAF</dd></div></dl>
+    <p class="rc-mention">Application pédagogique : données d'exemple, aucun fonds réel n'a été déplacé.</p>
+  </article>
+  <article th:if="${idTransaction == 2}" class="rc-ticket apparait">
+    <div class="rc-coche" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></div>
+    <p class="rc-etat">Transfert effectué</p>
+    <p class="rc-grand">15 000 XAF</p>
+    <dl class="rc-liste revele"><div class="rc-ligne"><dt>Numéro de transaction</dt><dd>TRX-2026-002</dd></div><div class="rc-ligne"><dt>Date</dt><dd>25/12/2026</dd></div><div class="rc-ligne"><dt>Type</dt><dd>Transfert envoyé</dd></div></dl><hr class="rc-sep"><dl class="rc-liste revele"><div class="rc-ligne"><dt>Montant envoyé</dt><dd>15 000 XAF</dd></div><div class="rc-ligne"><dt>Frais de transaction</dt><dd>475,00 XAF</dd></div><div class="rc-ligne"><dt>Taxe sur les frais</dt><dd>91,4375 XAF</dd></div><div class="rc-ligne rc-ligne--fort"><dt>Total débité</dt><dd>15 566,4375 XAF</dd></div></dl>
+    <p class="rc-mention">Application pédagogique : données d'exemple, aucun fonds réel n'a été déplacé.</p>
+  </article>
+  <article th:if="${idTransaction == 3}" class="rc-ticket apparait">
+    <div class="rc-coche" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></div>
+    <p class="rc-etat">Transfert reçu</p>
+    <p class="rc-grand">25 000 XAF</p>
+    <dl class="rc-liste revele"><div class="rc-ligne"><dt>Numéro de transaction</dt><dd>TRX-2026-003</dd></div><div class="rc-ligne"><dt>Date</dt><dd>24/12/2026</dd></div><div class="rc-ligne"><dt>Type</dt><dd>Transfert reçu</dd></div></dl><hr class="rc-sep"><dl class="rc-liste revele"><div class="rc-ligne rc-ligne--fort"><dt>Montant crédité</dt><dd>25 000 XAF</dd></div></dl>
+    <p class="rc-mention">Application pédagogique : données d'exemple, aucun fonds réel n'a été déplacé.</p>
+  </article>
+  <article th:if="${idTransaction == 4}" class="rc-ticket apparait">
+    <div class="rc-coche rc-attente" aria-hidden="true">…</div>
+    <p class="rc-etat">Recharge en attente</p>
+    <p class="rc-grand">30 000 XAF</p>
+    <dl class="rc-liste revele"><div class="rc-ligne"><dt>Numéro de transaction</dt><dd>TRX-2026-004</dd></div><div class="rc-ligne"><dt>Date</dt><dd>23/12/2026</dd></div><div class="rc-ligne"><dt>Type</dt><dd>Recharge</dd></div></dl><hr class="rc-sep"><dl class="rc-liste revele"><div class="rc-ligne rc-ligne--fort"><dt>Montant en attente</dt><dd>30 000 XAF</dd></div></dl>
+    <p class="rc-mention">Application pédagogique : données d'exemple, aucun fonds réel n'a été déplacé.</p>
+  </article>
+  <div class="rc-actions">
+    <button type="button" class="bouton" data-imprimer>Imprimer ou enregistrer en PDF</button>
+    <a class="bouton-secondaire" th:href="@{/client/historique}">Retour à l'historique</a>
+    <a class="bouton-secondaire" th:href="@{/client/dashboard}">Retour à mon espace</a>
+  </div>
+</main>
+
+</body>
+</html>
