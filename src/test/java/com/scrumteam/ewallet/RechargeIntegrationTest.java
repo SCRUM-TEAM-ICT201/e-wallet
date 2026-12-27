@@ -334,4 +334,162 @@ class RechargeIntegrationTest {
             executor.shutdownNow();
         }
     }
+
+
+    // Vérifie les montants inférieurs aux seuils autorisés.
+    @Test
+    void testMontantsMinimumsRefuses() {
+
+        for (Currency devise : Currency.values()) {
+
+            BigDecimal montant = devise == Currency.XAF
+                ? new BigDecimal("99")
+                : new BigDecimal("0.99");
+
+            assertThrows(
+                IllegalArgumentException.class,
+                () -> rechargeService.demanderRecharge(
+                    clientIdentifiant, devise, montant
+                )
+            );
+        }
+
+        assertTrue(
+            rechargeService.consulterMesDemandes(
+                clientIdentifiant
+            ).isEmpty()
+        );
+    }
+
+    // Vérifie que les montants minimums sont acceptés.
+    @Test
+    void testMontantsMinimumsAcceptes() {
+
+        for (Currency devise : Currency.values()) {
+
+            BigDecimal montant = devise == Currency.XAF
+                ? new BigDecimal("100")
+                : BigDecimal.ONE;
+
+            RechargeRequest demande =
+                rechargeService.demanderRecharge(
+                    clientIdentifiant, devise, montant
+                );
+
+            assertEquals(
+                RechargeStatus.EN_ATTENTE,
+                demande.getStatus()
+            );
+        }
+
+        assertEquals(3,
+            rechargeService.consulterMesDemandes(
+                clientIdentifiant
+            ).size()
+        );
+    }
+
+    // Empêche plusieurs demandes en attente
+    // pour un même portefeuille.
+    @Test
+    void testDoubleDemandeEnAttente() {
+
+        creerDemande();
+
+        assertThrows(
+            IllegalStateException.class,
+            () -> creerDemande()
+        );
+
+        assertEquals(1,
+            rechargeService.consulterMesDemandes(
+                clientIdentifiant
+            ).size()
+        );
+
+        verifierSolde(Currency.XAF, "0");
+    }
+
+    // Autorise une nouvelle demande après traitement.
+    @Test
+    void testNouvelleDemandeApresTraitement() {
+
+        RechargeRequest premiere = creerDemande();
+
+        rechargeService.approuverRecharge(
+            premiere.getId(),
+            adminIdentifiant
+        );
+
+        RechargeRequest deuxieme = creerDemande();
+
+        rechargeService.refuserRecharge(
+            deuxieme.getId(),
+            adminIdentifiant
+        );
+
+        RechargeRequest troisieme = creerDemande();
+
+        assertEquals(
+            RechargeStatus.EN_ATTENTE,
+            troisieme.getStatus()
+        );
+
+        verifierSolde(Currency.XAF, "50000");
+    }
+
+    // Vérifie la protection contre deux demandes simultanées.
+    @Test
+    void testDemandesSimultanees() throws Exception {
+
+        ExecutorService executor =
+            Executors.newFixedThreadPool(2);
+
+        CountDownLatch depart = new CountDownLatch(1);
+
+        Callable<Boolean> operation = () -> {
+
+            depart.await();
+
+            try {
+                creerDemande();
+                return true;
+
+            } catch (IllegalStateException e) {
+                return false;
+            }
+        };
+
+        try {
+
+            Future<Boolean> premier =
+                executor.submit(operation);
+
+            Future<Boolean> second =
+                executor.submit(operation);
+
+            depart.countDown();
+
+            boolean resultat1 =
+                premier.get(15, TimeUnit.SECONDS);
+
+            boolean resultat2 =
+                second.get(15, TimeUnit.SECONDS);
+
+            // Une seule demande doit réussir.
+            assertNotEquals(resultat1, resultat2);
+
+            assertEquals(1,
+                rechargeService.consulterMesDemandes(
+                    clientIdentifiant
+                ).size()
+            );
+
+            verifierSolde(Currency.XAF, "0");
+
+        } finally {
+            executor.shutdownNow();
+        }
+    }
+
 }

@@ -31,10 +31,9 @@ public class RechargeService {
         this.walletRepository = walletRepository;
         this.userRepository = userRepository;
     }
-
     /**
      * Permet à un client de demander une recharge.
-     * Aucun solde n'est modifié à cette étape.
+     * Une seule demande en attente par portefeuille.
      */
     @Transactional
     public RechargeRequest demanderRecharge(
@@ -53,20 +52,40 @@ public class RechargeService {
             );
         }
 
-        // Recherche du portefeuille appartenant au client.
+        // Recherche du portefeuille du client.
         Wallet wallet = walletRepository
             .findByUserIdAndCurrency(client.getId(), currency)
             .orElseThrow(() -> new IllegalArgumentException(
                 "Portefeuille introuvable"
             ));
 
-        // Le constructeur vérifie la validité du montant.
+        // Verrouillage pour éviter les demandes simultanées.
+        wallet = walletRepository
+            .findByIdForUpdate(wallet.getId())
+            .orElseThrow(() -> new IllegalArgumentException(
+                "Portefeuille introuvable"
+            ));
+
+        // Vérification du montant et des décimales.
         RechargeRequest demande =
             new RechargeRequest(wallet, amount);
 
-        // Enregistrement avec le statut EN_ATTENTE.
+        // Vérification des demandes déjà en attente.
+        if (rechargeRepository.existsByWallet_IdAndStatus(
+                wallet.getId(),
+                RechargeStatus.EN_ATTENTE)) {
+
+            throw new IllegalStateException(
+                "Vous avez déjà une demande de recharge "
+                + "en attente pour cette devise. "
+                + "Veuillez patienter."
+            );
+        }
+
+        // Enregistrement de la nouvelle demande.
         return rechargeRepository.save(demande);
     }
+
 
     /**
      * Approuve une demande et crédite automatiquement

@@ -51,4 +51,13 @@ public interface RechargeRequestRepository
     Optional<RechargeRequest> findByIdForUpdate(
         @Param("id") Long id
     );
+
+    /**
+     * Vérifie si le portefeuille possède déjà
+     * une demande avec le statut indiqué.
+     */
+    boolean existsByWallet_IdAndStatus(
+        Long walletId,
+        RechargeStatus status
+    );
 }
