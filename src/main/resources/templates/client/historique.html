@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+
+<head>
+    <title>Historique des transactions · E-Wallet</title>
+</head>
+
+<body>
+
+<main class="historique-page">
+
+    <!-- En-tête -->
+    <section class="historique-header">
+        <div>
+            <h1>Historique des transactions</h1>
+            <p class="sous-titre">
+                Retrouvez et consultez toutes vos opérations financières.
+            </p>
+        </div>
+    </section>
+
+    <!-- Statistiques -->
+    <section class="grille historique-stats">
+
+        <article class="carte">
+            <p>Total des transactions</p>
+            <h2>24</h2>
+            <span class="etiquette">Toutes opérations</span>
+        </article>
+
+        <article class="carte">
+            <p>Montant reçu</p>
+            <h2>150 000 XAF</h2>
+            <span class="etiquette">Total reçu</span>
+        </article>
+
+        <article class="carte">
+            <p>Montant envoyé</p>
+            <h2>75 000 XAF</h2>
+            <span class="etiquette">Total envoyé</span>
+        </article>
+
+    </section>
+
+    <!-- Recherche et filtres -->
+    <section class="carte historique-filtres">
+
+        <h2>Retrouver une transaction</h2>
+
+        <div class="historique-form">
+
+            <div>
+                <label for="recherche">
+                    Rechercher par référence ou montant
+                </label>
+
+                <input
+                    type="search"
+                    id="recherche"
+                    class="champ"
+                    placeholder="Ex. : TRX-2026-001 ou 15 000">
+
+                <small class="aide-recherche">
+                    Saisissez une référence, un montant ou un type d'opération.
+                </small>
+            </div>
+
+            <div>
+                <label for="type">Type d'opération</label>
+
+                <select id="type" class="champ">
+                    <option value="">Tous les types</option>
+                    <option value="recharge">Recharge</option>
+                    <option value="transfert envoyé">Transfert envoyé</option>
+                    <option value="transfert reçu">Transfert reçu</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="statut">Statut</label>
+
+                <select id="statut" class="champ">
+                    <option value="">Tous les statuts</option>
+                    <option value="réussie">Réussie</option>
+                    <option value="en attente">En attente</option>
+                </select>
+            </div>
+
+            <div class="historique-actions">
+                <button type="button"
+                        id="reinitialiser"
+                        class="bouton bouton-secondaire">
+                    Réinitialiser
+                </button>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Tableau des transactions -->
+    <section class="carte historique-table">
+
+        <div class="historique-table-header">
+            <div>
+                <h2>Mes transactions</h2>
+                <p class="sous-titre">
+                    Consultez les détails et les reçus de vos opérations.
+                </p>
+            </div>
+        </div>
+
+        <div style="overflow-x: auto;">
+
+            <table class="tableau" id="tableTransactions">
+
+                <thead>
+                    <tr>
+                        <th>Référence</th>
+                        <th>Type</th>
+                        <th>Date</th>
+                        <th>Montant</th>
+                        <th>Statut</th>
+                        <th>Détails</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td>TRX-2026-001</td>
+                        <td>Recharge</td>
+                        <td>26/12/2026</td>
+                        <td>50 000 XAF</td>
+                        <td><span class="etiquette">Réussie</span></td>
+                        <td>
+                            <a th:href="@{/client/historique/1}"
+                               class="lien-detail">Voir le reçu →</a>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>TRX-2026-002</td>
+                        <td>Transfert envoyé</td>
+                        <td>25/12/2026</td>
+                        <td>15 000 XAF</td>
+                        <td><span class="etiquette">Réussie</span></td>
+                        <td>
+                            <a th:href="@{/client/historique/2}"
+                               class="lien-detail">Voir le reçu →</a>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>TRX-2026-003</td>
+                        <td>Transfert reçu</td>
+                        <td>24/12/2026</td>
+                        <td>25 000 XAF</td>
+                        <td><span class="etiquette">Réussie</span></td>
+                        <td>
+                            <a th:href="@{/client/historique/3}"
+                               class="lien-detail">Voir le reçu →</a>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>TRX-2026-004</td>
+                        <td>Recharge</td>
+                        <td>23/12/2026</td>
+                        <td>30 000 XAF</td>
+                        <td><span class="etiquette">En attente</span></td>
+                        <td>
+                            <a th:href="@{/client/historique/4}"
+                               class="lien-detail">Voir le reçu →</a>
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+            <p id="aucunResultat" hidden>
+                Aucune transaction ne correspond à votre recherche.
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- Retour au tableau de bord -->
+    <div class="historique-retour">
+        <a th:href="@{/client/dashboard}"
+           class="bouton bouton-secondaire">
+            Retour au tableau de bord
+        </a>
+    </div>
+
+    <!-- Recherche et filtrage -->
+    <script>
+        const recherche = document.getElementById("recherche");
+        const type = document.getElementById("type");
+        const statut = document.getElementById("statut");
+        const reinitialiser = document.getElementById("reinitialiser");
+
+        const lignes = document.querySelectorAll(
+            "#tableTransactions tbody tr"
+        );
+
+        const aucunResultat = document.getElementById("aucunResultat");
+
+        function filtrerTransactions() {
+
+            const texte = recherche.value.trim().toLowerCase();
+            const typeChoisi = type.value.toLowerCase();
+            const statutChoisi = statut.value.toLowerCase();
+
+            let nombreVisible = 0;
+
+            lignes.forEach(ligne => {
+
+                const contenu = ligne.textContent.toLowerCase();
+
+                const correspondRecherche = contenu.includes(texte);
+                const correspondType =
+                    typeChoisi === "" || contenu.includes(typeChoisi);
+                const correspondStatut =
+                    statutChoisi === "" || contenu.includes(statutChoisi);
+
+                const visible =
+                    correspondRecherche &&
+                    correspondType &&
+                    correspondStatut;
+
+                ligne.style.display = visible ? "" : "none";
+
+                if (visible) {
+                    nombreVisible++;
+                }
+            });
+
+            aucunResultat.hidden = nombreVisible > 0;
+        }
+
+        recherche.addEventListener("input", filtrerTransactions);
+        type.addEventListener("change", filtrerTransactions);
+        statut.addEventListener("change", filtrerTransactions);
+
+        reinitialiser.addEventListener("click", () => {
+            recherche.value = "";
+            type.value = "";
+            statut.value = "";
+
+            filtrerTransactions();
+        });
+    </script>
+
+</main>
+
+</body>
+</html>

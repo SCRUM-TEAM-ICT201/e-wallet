@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+
+<head>
+    <title>Reçu de transaction · E-Wallet</title>
+</head>
+
+<body>
+
+<main class="historique-page">
+
+    <section class="historique-header">
+        <h1>Reçu de transaction</h1>
+        <p>Consultez les détails de votre opération.</p>
+    </section>
+
+    <section class="carte ticket-transaction">
+
+        <!-- En-tête du reçu -->
+        <div class="recu-header">
+            <div class="recu-logo">
+                <span class="recu-logo-icon">E</span>
+                <div>
+                    <h2>E-Wallet</h2>
+                    <span>Digital Wallet</span>
+                </div>
+            </div>
+
+            <span class="recu-label">REÇU DE TRANSACTION</span>
+        </div>
+
+        <hr>
+
+        <!-- Statut -->
+        <div class="recu-statut">
+            <span class="recu-check">✓</span>
+            <span>Transaction réussie</span>
+        </div>
+
+        <!-- Montant -->
+        <div class="recu-montant">
+            <p>Montant de la transaction</p>
+            <h1>15 000 <span>XAF</span></h1>
+            <p class="recu-date">27 décembre 2026</p>
+        </div>
+
+        <hr>
+
+        <!-- Référence -->
+        <div class="recu-reference">
+            <span>RÉFÉRENCE DE TRANSACTION</span>
+            <strong th:text="${'TRX-2026-' + idTransaction}">
+                TRX-2026-001
+            </strong>
+        </div>
+
+        <hr>
+
+        <!-- Informations -->
+        <div class="recu-details">
+
+            <h3>Détails de l'opération</h3>
+
+            <div class="recu-ligne">
+                <span>Type d'opération</span>
+                <strong>Transfert</strong>
+            </div>
+
+            <div class="recu-ligne">
+                <span>Date et heure</span>
+                <strong>27/12/2026</strong>
+            </div>
+
+            <div class="recu-ligne">
+                <span>Statut</span>
+                <strong class="recu-valide">Réussie</strong>
+            </div>
+
+            <div class="recu-ligne">
+                <span>Devise</span>
+                <strong>XAF</strong>
+            </div>
+
+        </div>
+
+        <hr>
+
+        <!-- Participants -->
+        <div class="recu-participants">
+
+            <h3>Participants</h3>
+
+            <div class="recu-personne">
+                <div class="recu-avatar">E</div>
+                <div>
+                    <span>EXPÉDITEUR</span>
+                    <strong>Client E-Wallet</strong>
+                </div>
+            </div>
+
+            <div class="recu-personne">
+                <div class="recu-avatar">R</div>
+                <div>
+                    <span>DESTINATAIRE</span>
+                    <strong>Utilisateur de démonstration</strong>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="recu-footer">
+            <strong>Merci d'utiliser E-Wallet.</strong>
+            <p>Votre portefeuille numérique, simplement.</p>
+        </div>
+
+        <!-- Actions -->
+        <div class="ticket-actions">
+
+            <button type="button"
+                    class="bouton"
+                    onclick="window.print()">
+                Télécharger le reçu en PDF
+            </button>
+
+            <a th:href="@{/client/historique}"
+               class="bouton bouton-secondaire">
+                Retour à l'historique
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>
