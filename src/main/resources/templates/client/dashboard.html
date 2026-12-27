@@ -1,38 +1,46 @@
 <!DOCTYPE html>
+<!-- FR-01. Modèle : nomComplet, soldes (Map<Currency, BigDecimal>), totalXaf, xaf, taux, transactions -->
 <html lang="fr" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: layout(~{::title}, ~{::main})}">
-<head><title>Mon espace client · E-Wallet</title></head>
+<head><title>Accueil · E-Wallet</title></head>
 <body>
 <main>
-  <h1>Bienvenue, <span th:text="${nomComplet}">Client</span></h1>
-  <p class="sous-titre">Voici les soldes de vos portefeuilles.</p>
-  <section class="grille">
+  <h1 class="lecteur">Accueil</h1>
+  <section class="bandeau">
+    <svg th:replace="~{illustrations :: portefeuilles}"></svg>
+    <div>
+      <p>Bonjour <span th:text="${nomComplet}">Amina</span>, vos trois portefeuilles valent environ</p>
+      <p class="solde-total"><span th:replace="~{fragments :: montant(${totalXaf}, ${xaf})}"></span></p>
+      <div class="actions">
+        <a class="bouton" th:href="@{/client/transfert}"><svg th:replace="~{fragments :: i('envoyer')}"></svg>Envoyer</a>
+        <a class="bouton-secondaire" th:href="@{/client/recharges}"><svg th:replace="~{fragments :: i('recharge')}"></svg>Recharger</a>
+      </div>
+    </div>
+  </section>
+  <section class="grille" aria-label="Soldes par devise">
     <article class="carte" th:each="solde : ${soldes}">
-      <div class="solde-devise" th:text="${solde.key}">XAF</div>
-      <div class="solde-montant" th:text="${#numbers.formatDecimal(solde.value, 1, 'COMMA', 2, 'POINT')}">0,00</div>
+      <div class="solde-devise" th:text="'Portefeuille ' + ${solde.key}">Portefeuille XAF</div>
+      <div class="solde-montant"><span th:replace="~{fragments :: grandMontant(${solde.value}, ${solde.key})}"></span></div>
     </article>
   </section>
-  <section class="carte">
-    <h2>Mes opérations</h2>
-
-    <p>
-        Gérez vos portefeuilles et suivez
-        vos demandes de recharge.
-    </p>
-
-    <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:20px">
-
-        <a class="bouton"
-           th:href="@{/client/recharges}">
-            Recharger mon portefeuille
-        </a>
-
-        <a class="bouton-secondaire"
-           th:href="@{/client/recharges#historique}">
-            Mes demandes de recharge
-        </a>
-    </div>
-</section>
+  <div class="deux">
+    <section class="carte">
+      <div class="carte-tete">
+        <h2>Dernières opérations</h2>
+        <span th:replace="~{fragments :: exemple}"></span>
+      </div>
+      <div class="vide" th:if="${#lists.isEmpty(transactions)}"><strong>Aucune opération</strong>Votre premier envoi apparaîtra ici.</div>
+      <th:block th:unless="${#lists.isEmpty(transactions)}"><ul th:replace="~{fragments :: operations(${transactions})}"></ul></th:block>
+      <p class="zone-action"><a class="lien" th:href="@{/client/historique}">Tout l'historique<svg th:replace="~{fragments :: i('suite')}"></svg></a></p>
+    </section>
+    <section class="carte">
+      <h2>Taux du moment</h2>
+      <dl class="details">
+        <div th:each="t : ${taux}"><dt th:text="'1 ' + ${t.key}">1 USD</dt><dd><span th:replace="~{fragments :: taux(${t.value})}"></span> XAF</dd></div>
+      </dl>
+      <p class="aide">Taux simulés, saisis par l'administrateur. Ils servent aussi à estimer le total ci-dessus.</p>
+    </section>
+  </div>
 </main>
 </body>
 </html>

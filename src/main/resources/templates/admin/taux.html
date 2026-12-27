@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<!-- FR-02. Modèle : taux (List<ExchangeRateView>), devises (Currency[]). Convention : 1 devise source = taux devise cible. -->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>Taux de change · E-Wallet</title></head>
+<body>
+<main>
+  <script th:src="@{/js/taux.js}" defer></script>
+  <div class="tete"><div><h1>Taux de change</h1><p>Taux simulés, saisis à la main. Chaque transaction garde le taux qui lui a été appliqué.</p></div><span th:replace="~{fragments :: exemple}"></span></div>
+  <div class="deux">
+    <section class="carte">
+      <h2>Taux en vigueur</h2>
+      <div class="vide" th:if="${#lists.isEmpty(taux)}"><strong>Aucun taux enregistré</strong>Sans taux, seuls les envois dans la même devise sont possibles.</div>
+      <div class="tableau-conteneur" th:unless="${#lists.isEmpty(taux)}">
+        <table class="tableau">
+          <thead><tr><th>Taux</th><th>Date d'effet</th><th>Modifié par</th><th><span class="lecteur">Action</span></th></tr></thead>
+          <tbody>
+            <tr th:each="t : ${taux}">
+              <td><strong class="montant">1 <span th:text="${t.fromCurrency}">USD</span> = <span th:replace="~{fragments :: taux(${t.rate})}"></span> <span th:text="${t.toCurrency}">XAF</span></strong></td>
+              <td class="date" th:text="${#temporals.format(t.effectiveAt, 'dd/MM/yyyy HH:mm')}">date</td>
+              <td th:text="${t.updatedBy}">admin</td>
+              <td class="nombre"><button type="button" class="bouton-secondaire petit" data-modifier-taux th:data-source="${t.fromCurrency}" th:data-cible="${t.toCurrency}" th:data-taux="${t.rate.toPlainString()}">Modifier</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <form class="carte" id="form-taux" th:action="@{/admin/taux}" method="post">
+      <h2 id="titre-taux">Nouveau taux</h2>
+      <div class="ligne" style="grid-template-columns:1fr 1fr">
+        <div><label class="etiquette" for="deviseSource">1 unité de</label>
+          <select class="champ" id="deviseSource" name="deviseSource"><option th:each="d : ${devises}" th:value="${d}" th:text="${d}" th:selected="${d.name() == 'USD'}">USD</option></select></div>
+        <div><label class="etiquette" for="deviseCible">Convertie en</label>
+          <select class="champ" id="deviseCible" name="deviseCible"><option th:each="d : ${devises}" th:value="${d}" th:text="${d}">XAF</option></select></div>
+      </div>
+      <label class="etiquette" for="taux">Taux</label>
+      <input class="champ" id="taux" name="taux" type="number" min="0.000001" step="any" inputmode="decimal" aria-describedby="phrase-taux" required>
+      <p class="aide" id="phrase-taux">Exemple : 1 USD = 600 XAF</p>
+      <label class="etiquette" for="dateEffet">Date d'effet</label>
+      <input class="champ" id="dateEffet" name="dateEffet" type="datetime-local" required>
+      <button class="bouton large zone-action" type="submit" data-attente="Enregistrement…">Enregistrer le taux</button>
+    </form>
+  </div>
+</main>
+</body>
+</html>

@@ -1,208 +1,60 @@
-```html
 <!DOCTYPE html>
-<html lang="fr"
-      xmlns:th="http://www.thymeleaf.org"
+<!-- Modèle : demandes (List<RechargeRequest>) -->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: layout(~{::title}, ~{::main})}">
-
-<head>
-    <title>Gestion des recharges · E-Wallet</title>
-</head>
-
+<head><title>Recharges · E-Wallet</title></head>
 <body>
 <main>
-
-    <!-- En-tête de la page -->
-    <header class="ev-hero ev-page apparait">
-        <img th:src="@{/img/banniere-validation.svg}"
-             src="/img/banniere-validation.svg"
-             alt="">
-        <div>
-            <h1>Demandes de recharge</h1>
-            <p>Approuvez ou refusez les demandes des clients.</p>
-        </div>
-    </header>
-
-    <!-- Message de réussite -->
-    <div class="message-succes"
-         th:if="${success}"
-         th:text="${success}"
-         role="status">
+  <th:block th:with="attente=${demandes.?[status.name() == 'EN_ATTENTE']}, traitees=${demandes.?[status.name() != 'EN_ATTENTE']}">
+  <div class="tete"><div><h1>Recharges</h1><p>Approuver une demande crédite aussitôt le portefeuille du client.</p></div></div>
+  <section class="carte">
+    <div class="carte-tete"><h2>À traiter</h2><span class="statut" th:classappend="${#lists.isEmpty(attente)} ? '' : 'statut-attente'" th:text="${#lists.size(attente)}">0</span></div>
+    <div class="vide" th:if="${#lists.isEmpty(attente)}"><strong>Tout est traité</strong>Les nouvelles demandes s'afficheront ici.</div>
+    <div class="tableau-conteneur" th:unless="${#lists.isEmpty(attente)}">
+      <table class="tableau">
+        <thead><tr><th>Client</th><th class="nombre">Montant</th><th>Demandée le</th><th class="nombre">Décision</th></tr></thead>
+        <tbody>
+          <tr th:each="demande : ${attente}">
+            <td><strong th:text="${demande.wallet.user.fullName}">Nom</strong><div class="discret" th:text="${demande.wallet.user.emailOrUsername}">identifiant</div></td>
+            <td class="nombre"><strong><span th:replace="~{fragments :: montant(${demande.amount}, ${demande.wallet.currency})}"></span></strong></td>
+            <td class="date" th:text="${#temporals.format(demande.createdAt, 'dd/MM/yyyy HH:mm')}">date</td>
+            <td>
+              <div class="actions" style="justify-content:flex-end">
+                <form method="post" th:action="@{/admin/recharges/{id}/refuser(id=${demande.id})}" data-confirmer="Refuser cette recharge ?"
+                      th:data-precision="${demande.wallet.user.fullName} + ' ne sera pas crédité(e).'">
+                  <button class="bouton-secondaire petit" type="submit">Refuser</button></form>
+                <form method="post" th:action="@{/admin/recharges/{id}/approuver(id=${demande.id})}" data-confirmer="Approuver cette recharge ?"
+                      th:data-precision="'Le portefeuille ' + ${demande.wallet.currency} + ' de ' + ${demande.wallet.user.fullName} + ' sera crédité.'">
+                  <button class="bouton petit" type="submit">Approuver</button></form>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
-
-    <!-- Message d'erreur -->
-    <div class="message-erreur"
-         th:if="${error}"
-         th:text="${error}"
-         role="alert">
+  </section>
+  <section class="carte" th:unless="${#lists.isEmpty(traitees)}">
+    <h2>Déjà traitées</h2>
+    <div class="tableau-conteneur">
+      <table class="tableau">
+        <thead><tr><th>Client</th><th class="nombre">Montant</th><th>Statut</th><th>Traitée</th></tr></thead>
+        <tbody>
+          <tr th:each="demande : ${traitees}">
+            <td th:text="${demande.wallet.user.fullName}">Nom</td>
+            <td class="nombre"><span th:replace="~{fragments :: montant(${demande.amount}, ${demande.wallet.currency})}"></span></td>
+            <td th:switch="${demande.status.name()}">
+              <span class="statut statut-attente" th:case="'EN_ATTENTE'">En attente</span>
+              <span class="statut statut-approuve" th:case="'APPROUVEE'">Approuvée</span>
+              <span class="statut statut-refuse" th:case="'REFUSEE'">Refusée</span>
+            </td>
+            <td class="discret"><span class="date" th:if="${demande.processedAt != null}" th:text="${#temporals.format(demande.processedAt, 'dd/MM/yyyy HH:mm')}">date</span>
+              <span th:if="${demande.processedBy != null}" th:text="'par ' + ${demande.processedBy.fullName}">admin</span></td>
+          </tr>
+        </tbody>
+      </table>
     </div>
-
-    <!-- Statistiques des demandes -->
-    <section class="grille apparait" style="--i:1">
-
-        <article class="carte">
-            <div class="solde-devise">En attente</div>
-            <div class="solde-montant"
-                 th:text="${#lists.size(demandes.?[status.name() == 'EN_ATTENTE'])}">
-                0
-            </div>
-        </article>
-
-        <article class="carte">
-            <div class="solde-devise">Approuvées</div>
-            <div class="solde-montant"
-                 th:text="${#lists.size(demandes.?[status.name() == 'APPROUVEE'])}">
-                0
-            </div>
-        </article>
-
-        <article class="carte">
-            <div class="solde-devise">Refusées</div>
-            <div class="solde-montant"
-                 th:text="${#lists.size(demandes.?[status.name() == 'REFUSEE'])}">
-                0
-            </div>
-        </article>
-
-    </section>
-
-    <!-- Liste des demandes de recharge -->
-    <section class="carte apparait" style="--i:2">
-
-        <h2>Demandes de recharge</h2>
-
-        <p th:if="${#lists.isEmpty(demandes)}">
-            Aucune demande de recharge n'a encore été enregistrée.
-        </p>
-
-        <div th:unless="${#lists.isEmpty(demandes)}"
-             style="overflow-x:auto">
-
-            <table class="tableau">
-
-                <thead>
-                <tr>
-                    <th>Référence</th>
-                    <th>Client</th>
-                    <th>Montant</th>
-                    <th>Devise</th>
-                    <th>Date</th>
-                    <th>Statut</th>
-                    <th>Actions</th>
-                </tr>
-                </thead>
-
-                <tbody>
-
-                <tr th:each="demande : ${demandes}">
-
-                    <td th:text="${demande.id}">1</td>
-
-                    <td>
-                        <strong th:text="${demande.wallet.user.fullName}">
-                            Nom du client
-                        </strong>
-
-                        <div class="sous-titre"
-                             th:text="${demande.wallet.user.emailOrUsername}">
-                            Identifiant
-                        </div>
-                    </td>
-
-                    <td th:text="${#numbers.formatDecimal(
-                        demande.amount,
-                        1,
-                        'WHITESPACE',
-                        demande.wallet.currency.getFractionDigits(),
-                        'COMMA')}">
-                        50 000
-                    </td>
-
-                    <td th:text="${demande.wallet.currency}">XAF</td>
-
-                    <td th:text="${#temporals.format(
-                        demande.createdAt,
-                        'dd/MM/yyyy HH:mm')}">
-                        Date
-                    </td>
-
-                    <td th:switch="${demande.status.name()}">
-
-                        <span class="pastille" th:case="'EN_ATTENTE'">
-                            En attente
-                        </span>
-
-                        <span class="pastille" th:case="'APPROUVEE'">
-                            Approuvée
-                        </span>
-
-                        <span class="pastille" th:case="'REFUSEE'">
-                            Refusée
-                        </span>
-
-                    </td>
-
-                    <td>
-
-                        <div th:if="${demande.status.name() == 'EN_ATTENTE'}"
-                             style="display:flex; gap:8px; flex-wrap:wrap">
-
-                            <form method="post"
-                                  th:action="@{/admin/recharges/{id}/approuver(id=${demande.id})}"
-                                  onsubmit="return confirm('Confirmer cette recharge ?');">
-
-                                <button class="bouton" type="submit">
-                                    Approuver
-                                </button>
-
-                            </form>
-
-                            <form method="post"
-                                  th:action="@{/admin/recharges/{id}/refuser(id=${demande.id})}"
-                                  onsubmit="return confirm('Refuser cette demande ?');">
-
-                                <button class="bouton-secondaire" type="submit">
-                                    Refuser
-                                </button>
-
-                            </form>
-
-                        </div>
-
-                        <div th:unless="${demande.status.name() == 'EN_ATTENTE'}">
-
-                            <span>Demande traitée</span>
-
-                            <div class="sous-titre"
-                                 th:if="${demande.processedAt != null}"
-                                 th:text="${#temporals.format(
-                                     demande.processedAt,
-                                     'dd/MM/yyyy HH:mm')}">
-                            </div>
-
-                            <div th:if="${demande.processedBy != null}"
-                                 th:text="${demande.processedBy.fullName}">
-                            </div>
-
-                        </div>
-
-                    </td>
-
-                </tr>
-
-                </tbody>
-            </table>
-
-        </div>
-
-    </section>
-
-    <!-- Retour au tableau de bord -->
-    <a class="bouton-secondaire"
-       th:href="@{/admin/dashboard}">
-        Retour à l'administration
-    </a>
-
+  </section>
+  </th:block>
 </main>
 </body>
 </html>
-```

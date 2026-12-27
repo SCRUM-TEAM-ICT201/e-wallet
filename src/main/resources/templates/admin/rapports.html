@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<!-- FR-10. Modèle : rapport (ReportView), periode ("jour" ou "mois"), date, precedent, suivant (LocalDate) -->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>Rapports · E-Wallet</title></head>
+<body>
+<main>
+  <div class="tete"><div><h1>Rapports</h1><p>Totaux par devise, sans addition entre devises.</p></div><span th:replace="~{fragments :: exemple}"></span></div>
+  <div class="filtres">
+    <nav class="onglets" aria-label="Période">
+      <a th:href="@{/admin/rapports(periode='jour', date=${date})}" th:aria-current="${periode == 'jour'} ? 'page'">Journalier</a>
+      <a th:href="@{/admin/rapports(periode='mois', date=${date})}" th:aria-current="${periode == 'mois'} ? 'page'">Mensuel</a>
+    </nav>
+    <form th:action="@{/admin/rapports}" method="get">
+      <input type="hidden" name="periode" th:value="${periode}">
+      <a class="bouton-secondaire" aria-label="Période précédente" th:href="@{/admin/rapports(periode=${periode}, date=${precedent})}"><svg th:replace="~{fragments :: i('retour')}"></svg></a>
+      <input class="champ" type="date" name="date" aria-label="Date" th:value="${date}" required>
+      <a class="bouton-secondaire" aria-label="Période suivante" th:href="@{/admin/rapports(periode=${periode}, date=${suivant})}"><svg th:replace="~{fragments :: i('suite')}"></svg></a>
+      <button class="bouton-secondaire" type="submit">Afficher</button>
+      <button class="bouton" type="button" data-imprimer><svg th:replace="~{fragments :: i('imprimer')}"></svg>Imprimer</button>
+    </form>
+  </div>
+  <section class="carte">
+    <div class="carte-tete">
+      <h2><th:block th:if="${periode == 'jour'}">Journée du <span th:text="${#temporals.format(rapport.from, 'dd/MM/yyyy')}">jour</span></th:block><th:block th:if="${periode == 'mois'}">Du <span th:text="${#temporals.format(rapport.from, 'dd/MM/yyyy')}">début</span> au <span th:text="${#temporals.format(rapport.to, 'dd/MM/yyyy')}">fin</span></th:block></h2>
+      <p><strong th:text="${rapport.transactionCount}">0</strong> transaction<th:block th:if="${rapport.transactionCount > 1}">s</th:block></p>
+    </div>
+    <div class="tableau-conteneur">
+      <table class="tableau">
+        <thead><tr><th>Devise</th><th class="nombre">Transactions</th><th class="nombre">Montants envoyés</th><th class="nombre">Frais</th><th class="nombre">Taxes</th><th class="nombre">Commissions</th><th class="nombre">Soldes des portefeuilles</th></tr></thead>
+        <tbody>
+          <tr th:each="l : ${rapport.lines}">
+            <th scope="row" th:text="${l.currency}">XAF</th>
+            <td class="nombre" th:text="${l.transactionCount}">0</td>
+            <td class="nombre"><strong><span th:replace="~{fragments :: montant(${l.sourceAmount}, ${l.currency})}"></span></strong></td>
+            <td class="nombre"><span th:replace="~{fragments :: montant(${l.fees}, ${l.currency})}"></span></td>
+            <td class="nombre"><span th:replace="~{fragments :: montant(${l.taxes}, ${l.currency})}"></span></td>
+            <td class="nombre"><span th:replace="~{fragments :: montant(${l.commissions}, ${l.currency})}"></span></td>
+            <td class="nombre"><span th:replace="~{fragments :: montant(${l.walletBalance}, ${l.currency})}"></span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="aide zone-action">Montants envoyés, frais et taxes : devise débitée. Commissions : devise reçue par le marchand.</p>
+  </section>
+</main>
+</body>
+</html>

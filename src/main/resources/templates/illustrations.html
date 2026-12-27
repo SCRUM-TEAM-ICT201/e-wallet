@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<!--
+  Illustrations intégrées aux pages. Leurs couleurs sont les variables --il-* de app.css :
+  elles changent donc avec le thème. Usage : <svg th:replace="~{illustrations :: recu}"></svg>
+-->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Deux téléphones : Amina envoie, Daniel reçoit (exemple de la fiche).
+     Coupés en bas sur l'accueil ; th:with="entier=true" les montre en entier -->
+<svg th:fragment="telephones" viewBox="0 0 620 580" th:attr="viewBox=${entier} ? '0 0 620 616' : '0 0 620 580'" role="img" aria-label="Amina envoie 10 000 XAF, Daniel reçoit 16,67 USD" font-weight="700">
+  <circle cx="330" cy="330" r="270" fill="var(--il-fond)"/>
+  <!-- téléphone de Daniel -->
+  <g transform="translate(330 96)">
+    <rect x="14" y="16" width="244" height="500" rx="38" fill="var(--il-ombre)"/>
+    <rect width="244" height="500" rx="38" fill="var(--il-coque)" stroke="var(--il-trait)"/>
+    <rect x="9" y="9" width="226" height="482" rx="30" fill="var(--il-carte)"/>
+    <rect x="87" y="18" width="70" height="17" rx="8.500" fill="var(--il-coque)"/>
+    <text x="28" y="74" font-size="14" fill="var(--il-doux)">Portefeuille USD</text>
+    <text x="28" y="106" font-size="27" fill="var(--il-encre)" letter-spacing="-.8">1 266,67</text>
+    <rect x="22" y="128" width="200" height="76" rx="16" fill="#10b981"/>
+    <circle cx="52" cy="166" r="16" fill="#04130d"/>
+    <path d="M58 160L46 172M54 172h-8v-8" fill="none" stroke="#10b981" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="80" y="160" font-size="13" fill="#04130d">Reçu d'Amina</text>
+    <text x="80" y="184" font-size="20" fill="#04130d">+ 16,67 USD</text>
+    <text x="28" y="238" font-size="13" fill="var(--il-doux)">Autres soldes</text>
+    <g fill="var(--il-encre)" font-size="15"><text x="28" y="272">XAF</text><text x="216" y="272" text-anchor="end">0</text><text x="28" y="312">EUR</text><text x="216" y="312" text-anchor="end">0,00</text></g>
+    <path d="M28 289h188M28 329h188" stroke="var(--il-trait)"/>
+  </g>
+  <!-- téléphone d'Amina -->
+  <g transform="translate(70 26)">
+    <rect x="16" y="18" width="260" height="540" rx="40" fill="var(--il-ombre)"/>
+    <rect width="260" height="560" rx="40" fill="var(--il-coque)" stroke="var(--il-trait)"/>
+    <rect x="9" y="9" width="242" height="545" rx="32" fill="var(--il-carte)"/>
+    <rect x="93" y="19" width="74" height="18" rx="9" fill="var(--il-coque)"/>
+    <text x="30" y="78" font-size="20" fill="var(--il-encre)">Envoyer</text>
+    <rect x="24" y="96" width="212" height="86" rx="16" fill="var(--pan)"/>
+    <text x="40" y="124" font-size="13" fill="var(--pan-doux)">Vous envoyez</text>
+    <text x="40" y="160" font-size="28" fill="var(--il-encre)" letter-spacing="-.8">10 000</text>
+    <text x="220" y="159" font-size="15" text-anchor="end" fill="var(--pan-doux)">XAF</text>
+    <g font-size="14"><g fill="var(--il-doux)"><text x="30" y="216">Frais</text><text x="30" y="248">Taxe</text></g>
+      <g fill="var(--il-encre)" text-anchor="end"><text x="230" y="216">350 XAF</text><text x="230" y="248">67 XAF</text><text x="230" y="288" font-size="16">10 417 XAF</text></g>
+      <text x="30" y="288" fill="var(--il-encre)" font-size="16">Débité</text></g>
+    <path d="M30 264h200" stroke="var(--il-trait)"/>
+    <rect x="24" y="310" width="212" height="86" rx="16" fill="var(--pan)"/>
+    <text x="40" y="338" font-size="13" fill="var(--pan-doux)">Daniel reçoit</text>
+    <text x="40" y="374" font-size="28" fill="var(--vert)" letter-spacing="-.8">16,67</text>
+    <text x="220" y="373" font-size="15" text-anchor="end" fill="var(--pan-doux)">USD</text>
+    <rect x="24" y="416" width="212" height="52" rx="14" fill="var(--action)"/>
+    <text x="130" y="448" font-size="16" text-anchor="middle" fill="var(--action-texte)">Confirmer</text>
+  </g>
+</svg>
+
+<!-- Trois cartes en éventail -->
+<svg th:fragment="portefeuilles" viewBox="0 0 320 200" aria-hidden="true" font-weight="700" font-size="16">
+  <circle cx="178" cy="100" r="98" fill="var(--il-fond)"/>
+  <g transform="rotate(-8 170 110)">
+    <rect x="109" y="20" width="168" height="104" rx="14" fill="var(--il-ombre)"/><rect x="104" y="14" width="168" height="104" rx="14" fill="var(--il-carte)"/><text x="120" y="39" fill="var(--il-encre)">EUR</text>
+    <rect x="95" y="56" width="168" height="104" rx="14" fill="var(--il-ombre)"/><rect x="90" y="50" width="168" height="104" rx="14" fill="var(--il-coque)"/><text x="106" y="75" fill="#edf2ef">USD</text>
+    <rect x="81" y="92" width="168" height="104" rx="14" fill="var(--il-ombre)"/><rect x="76" y="86" width="168" height="104" rx="14" fill="#10b981"/><text x="92" y="111" fill="#04130d">XAF</text><rect x="92" y="126" width="28" height="21" rx="5" fill="#04130d" opacity=".25"/><path d="M92 167h64" stroke="#04130d" stroke-width="6" stroke-linecap="round" opacity=".3"/><circle cx="204" cy="164" r="11" fill="#04130d" opacity=".25"/><circle cx="217" cy="164" r="11" fill="#04130d" opacity=".25"/>
+  </g>
+</svg>
+
+<!-- Détail du calcul -->
+<svg th:fragment="calcul" viewBox="0 0 320 200" aria-hidden="true" font-weight="700" font-size="13">
+  <circle cx="160" cy="100" r="98" fill="var(--il-fond)"/>
+  <rect x="81" y="28" width="170" height="152" rx="14" fill="var(--il-ombre)"/><rect x="75" y="20" width="170" height="152" rx="14" fill="var(--il-carte)"/>
+  <g fill="var(--il-doux)"><text x="93" y="50">Montant</text><text x="93" y="74">Frais</text><text x="93" y="98">Taxe</text></g>
+  <g fill="var(--il-encre)" text-anchor="end"><text x="227" y="50">10 000</text><text x="227" y="74">350</text><text x="227" y="98">67</text></g>
+  <path d="M93 112h134" stroke="var(--il-trait)" stroke-width="2" stroke-dasharray="4 5"/>
+  <rect x="87" y="124" width="146" height="36" rx="9" fill="#10b981"/><text x="99" y="147" fill="#04130d">Débité</text><text x="221" y="147" fill="#04130d" text-anchor="end">10 417</text>
+</svg>
+
+<!-- Transfert d'un téléphone à l'autre -->
+<svg th:fragment="transfert" viewBox="0 0 320 200" aria-hidden="true" font-weight="700" text-anchor="middle">
+  <circle cx="160" cy="100" r="98" fill="var(--il-fond)"/>
+  <g transform="translate(38 22)"><rect x="6" y="7" width="84" height="150" rx="16" fill="var(--il-ombre)"/><rect width="84" height="152" rx="16" fill="var(--il-coque)"/><rect x="5" y="5" width="74" height="142" rx="12" fill="var(--il-carte)"/><circle cx="42" cy="48" r="17" fill="var(--pan)"/><text x="42" y="54" font-size="16" fill="var(--vert)">A</text><text x="42" y="88" font-size="12" fill="var(--il-doux)">Amina</text><text x="42" y="110" font-size="13" fill="var(--il-encre)">− 10 417</text></g>
+  <g transform="translate(198 22)"><rect x="6" y="7" width="84" height="150" rx="16" fill="var(--il-ombre)"/><rect width="84" height="152" rx="16" fill="var(--il-coque)"/><rect x="5" y="5" width="74" height="142" rx="12" fill="var(--il-carte)"/><circle cx="42" cy="48" r="17" fill="var(--pan)"/><text x="42" y="54" font-size="16" fill="var(--vert)">D</text><text x="42" y="88" font-size="12" fill="var(--il-doux)">Daniel</text><text x="42" y="110" font-size="13" fill="var(--vert)">+ 16,67</text></g>
+  <path d="M128 80h66" stroke="var(--il-encre)" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>
+  <circle cx="160" cy="80" r="22" fill="#10b981"/><path d="M151 80h17M161 72l8 8-8 8" fill="none" stroke="#04130d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+
+<!-- Reçu -->
+<svg th:fragment="recu" viewBox="0 0 320 200" aria-hidden="true">
+  <circle cx="196" cy="100" r="98" fill="var(--il-fond)"/>
+  <g transform="rotate(7 196 100)"><path d="M144 28h112v158l-14-10-14 10-14-10-14 10-14-10-14 10-14-10-14 10z" fill="var(--il-ombre)"/><path d="M138 20h112v158l-14-10-14 10-14-10-14 10-14-10-14 10-14-10-14 10z" fill="var(--il-carte)"/>
+    <circle cx="194" cy="52" r="17" fill="#10b981"/><path d="M186 52l6 6 11-12" fill="none" stroke="#04130d" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M172 86h44" stroke="var(--il-encre)" stroke-width="7" stroke-linecap="round"/><path d="M156 108h34M156 124h24M156 140h38" stroke="var(--il-trait)" stroke-width="5" stroke-linecap="round"/><path d="M214 108h18M220 124h12M208 140h24" stroke="var(--il-doux)" stroke-width="5" stroke-linecap="round"/></g>
+</svg>
+
+<!-- Boutique -->
+<svg th:fragment="marchand" viewBox="0 0 320 200" aria-hidden="true">
+  <circle cx="190" cy="100" r="98" fill="var(--il-fond)"/>
+  <path d="M70 188h238" stroke="var(--il-ombre)" stroke-width="14" stroke-linecap="round"/>
+  <rect x="112" y="80" width="156" height="104" fill="var(--il-carte)"/><path d="M112 80h156v18H112z" fill="var(--il-ombre)"/>
+  <path d="M116 34h148l18 46H98z" fill="#10b981"/><path d="M153 34h37v46h-46zM227 34h37l18 46h-46z" fill="var(--il-carte)"/>
+  <path d="M98 80h46v6a23 14 0 0 1-46 0zM190 80h46v6a23 14 0 0 1-46 0z" fill="#0a7352"/><path d="M144 80h46v6a23 14 0 0 1-46 0zM236 80h46v6a23 14 0 0 1-46 0z" fill="var(--il-trait)"/>
+  <rect x="126" y="114" width="72" height="42" rx="4" fill="var(--pan)"/><path d="M134 156l22-42h14l-22 42z" fill="var(--il-carte)" opacity=".5"/><path d="M122 160h80" stroke="var(--il-trait)" stroke-width="5" stroke-linecap="round"/>
+  <path d="M214 184v-66a4 4 0 0 1 4-4h32a4 4 0 0 1 4 4v66z" fill="var(--il-coque)"/><circle cx="246" cy="150" r="3" fill="#10b981"/>
+</svg>
+
+<!-- Portefeuille et pièces -->
+<svg th:fragment="recharge" viewBox="0 0 320 200" aria-hidden="true" font-weight="700" text-anchor="middle">
+  <circle cx="190" cy="100" r="98" fill="var(--il-fond)"/>
+  <g font-size="15"><circle cx="154" cy="50" r="22" fill="var(--il-carte)"/><text x="154" y="56" fill="var(--il-encre)">F</text><circle cx="200" cy="34" r="22" fill="#10b981"/><text x="200" y="40" fill="#04130d">$</text><circle cx="242" cy="58" r="22" fill="var(--il-carte)"/><text x="242" y="64" fill="var(--il-encre)">€</text></g>
+  <rect x="120" y="88" width="156" height="100" rx="16" fill="var(--il-ombre)"/><rect x="114" y="80" width="156" height="100" rx="16" fill="var(--il-coque)"/><path d="M114 100h156" stroke="#10b981" stroke-width="4"/>
+  <rect x="222" y="118" width="58" height="34" rx="10" fill="#10b981"/><circle cx="240" cy="135" r="6" fill="#04130d"/>
+</svg>
+
+<!-- Tableau de suivi -->
+<svg th:fragment="suivi" viewBox="0 0 320 200" aria-hidden="true">
+  <circle cx="190" cy="100" r="98" fill="var(--il-fond)"/>
+  <rect x="100" y="38" width="190" height="136" rx="14" fill="var(--il-ombre)"/><rect x="94" y="30" width="190" height="136" rx="14" fill="var(--il-carte)"/>
+  <path d="M94 44a14 14 0 0 1 14-14h162a14 14 0 0 1 14 14v10H94z" fill="var(--il-coque)"/><g fill="#10b981"><circle cx="109" cy="42" r="4"/></g>
+  <path d="M112 146h154" stroke="var(--il-trait)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M120 143v-22h20v22zM154 143v-38h20v38zM222 143v-50h20v50z" fill="var(--il-trait)"/><path d="M188 143V76h20v67z" fill="#10b981"/>
+</svg>
+</body>
+</html>

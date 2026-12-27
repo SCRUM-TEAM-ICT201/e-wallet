@@ -1,52 +1,48 @@
 <!DOCTYPE html>
+<!-- Modèle : nomComplet, utilisateurs, totalUtilisateurs, nombreClients, nombreMarchands,
+     nombreAdmins, nombreActifs, nombreInactifs -->
 <html lang="fr" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: layout(~{::title}, ~{::main})}">
-<head><title>Administration · E-Wallet</title></head>
+<head><title>Comptes · E-Wallet</title></head>
 <body>
 <main>
-  <h1>Administration</h1>
-  <p class="sous-titre">Bienvenue, <span th:text="${nomComplet}">Administrateur</span>. Vue générale des comptes.</p>
-  <section class="grille">
-    <article class="carte"><div class="solde-devise">Utilisateurs</div><div class="solde-montant" th:text="${totalUtilisateurs}">0</div></article>
+  <section class="bandeau">
+    <svg th:replace="~{illustrations :: suivi}"></svg>
+    <div>
+      <h1>Administration</h1>
+      <p><span th:text="${totalUtilisateurs}">0</span> comptes, dont <span th:text="${nombreActifs}">0</span> actifs.</p>
+      <div class="actions">
+        <a class="bouton" th:href="@{/admin/recharges}">Traiter les recharges</a>
+        <a class="bouton-secondaire" th:href="@{/admin/rapports}">Rapport du jour</a>
+      </div>
+    </div>
+  </section>
+  <section class="grille" aria-label="Nombre de comptes">
     <article class="carte"><div class="solde-devise">Clients</div><div class="solde-montant" th:text="${nombreClients}">0</div></article>
     <article class="carte"><div class="solde-devise">Marchands</div><div class="solde-montant" th:text="${nombreMarchands}">0</div></article>
     <article class="carte"><div class="solde-devise">Administrateurs</div><div class="solde-montant" th:text="${nombreAdmins}">0</div></article>
-    <article class="carte"><div class="solde-devise">Comptes actifs</div><div class="solde-montant" th:text="${nombreActifs}">0</div></article>
     <article class="carte"><div class="solde-devise">Comptes inactifs</div><div class="solde-montant" th:text="${nombreInactifs}">0</div></article>
   </section>
   <section class="carte">
-    <h2>Comptes enregistrés</h2>
-    <div style="overflow-x:auto">
-      <table class="tableau">
-        <thead><tr><th>Nom</th><th>Identifiant</th><th>Rôle</th><th>Statut</th><th>Création</th></tr></thead>
+    <div class="carte-tete">
+      <h2>Comptes</h2>
+      <div><label class="lecteur" for="recherche">Rechercher un compte</label><input class="champ" id="recherche" type="search" placeholder="Rechercher un compte" data-filtre="comptes"></div>
+    </div>
+    <p class="discret compte-lignes" id="comptes-total" role="status"><th:block th:text="${#lists.size(utilisateurs)}">4</th:block> comptes affichés</p>
+    <div class="tableau-conteneur">
+      <table class="tableau" id="comptes">
+        <thead><tr><th>Nom</th><th>Rôle</th><th>Statut</th><th>Ouvert le</th></tr></thead>
         <tbody>
           <tr th:each="compte : ${utilisateurs}">
-            <td th:text="${compte.fullName}">Nom</td>
-            <td th:text="${compte.emailOrUsername}">identifiant</td>
-            <td th:text="${compte.role}">CLIENT</td>
-            <td th:text="${compte.status}">ACTIVE</td>
-            <td th:text="${compte.createdAt}">date</td>
+            <td><strong th:text="${compte.fullName}">Nom</strong><div class="discret" th:text="${compte.emailOrUsername}">identifiant</div></td>
+            <td th:switch="${compte.role.name()}"><span th:case="'CLIENT'">Client</span><span th:case="'MERCHANT'">Marchand</span><span th:case="'ADMIN'">Administrateur</span></td>
+            <td><span class="statut statut-approuve" th:if="${compte.status.name() == 'ACTIVE'}">Actif</span><span class="statut statut-refuse" th:unless="${compte.status.name() == 'ACTIVE'}">Inactif</span></td>
+            <td class="date" th:text="${compte.createdAt == null} ? '—' : ${#temporals.format(compte.createdAt, 'dd/MM/yyyy')}">date</td>
           </tr>
         </tbody>
       </table>
     </div>
-  </section>
-  <!-- Accès à la gestion des demandes de recharge -->
-  <section class="carte">
-
-    <h2>Gestion des recharges</h2>
-
-    <p>
-        Consultez les demandes de recharge des clients,
-        approuvez-les ou refusez-les.
-    </p>
-
-    <div style="margin-top:20px">
-        <a class="bouton"
-           th:href="@{/admin/recharges}">
-            Gérer les demandes de recharge
-        </a>
-    </div>
+    <p class="vide" id="comptes-vide" hidden>Aucun compte ne correspond.</p>
   </section>
 </main>
 </body>

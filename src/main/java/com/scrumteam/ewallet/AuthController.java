@@ -1,12 +1,15 @@
 package com.scrumteam.ewallet;
 
+import com.scrumteam.ewallet.web.TransferSettings;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/** Pages publiques et inscription des nouveaux clients. */
+/** Pages publiques et inscription des clients et des marchands. */
 @Controller
 public class AuthController {
     private final UserService userService;
@@ -15,9 +18,18 @@ public class AuthController {
         this.userService = userService;
     }
 
+    /** Page d'accueil publique ; un utilisateur connecté retrouve son espace. */
     @GetMapping("/")
-    public String accueil() {
-        return "redirect:/login";
+    public String accueil(@ModelAttribute("role") String role, Model model) {
+        return switch (role) {
+            case "CLIENT" -> "redirect:/client/dashboard";
+            case "MERCHANT" -> "redirect:/merchant/dashboard";
+            case "ADMIN" -> "redirect:/admin/dashboard";
+            default -> {
+                TransferSettings.addTo(model);
+                yield "index";
+            }
+        };
     }
 
     @GetMapping("/login")
@@ -30,42 +42,52 @@ public class AuthController {
         return "inscription";
     }
 
+    /**
+     * Inscription d'un client ou d'un marchand.
+     * Le type de compte est comparé à une liste fermée : ADMIN n'est jamais accepté.
+     */
     @PostMapping("/inscription")
     public String creerCompte(
             @RequestParam String fullName,
             @RequestParam String emailOrUsername,
             @RequestParam String password,
-            Model model) {
+            @RequestParam(defaultValue = "CLIENT") String typeCompte,
+            Model model,
+            RedirectAttributes redirectAttributes) {
 
-        String nom = fullName == null ? "" : fullName.trim();
-        String identifiant = emailOrUsername == null ? "" : emailOrUsername.trim();
+        String nom = fullName.trim();
+        String identifiant = emailOrUsername.trim();
+        Role role = switch (typeCompte) {
+            case "CLIENT" -> Role.CLIENT;
+            case "MERCHANT" -> Role.MERCHANT;
+            default -> null;
+        };
 
-        if (nom.isBlank() || identifiant.isBlank()
-                || password == null || password.length() < 6) {
-            model.addAttribute("erreur",
-                    "Veuillez remplir tous les champs. Le mot de passe doit contenir au moins 6 caractères.");
+        String erreur = null;
+        if (role == null) {
+            erreur = "Choisissez un compte client ou un compte marchand.";
+        } else if (nom.isBlank() || identifiant.isBlank() || password.length() < 6) {
+            erreur = "Veuillez remplir tous les champs. Le mot de passe doit contenir au moins 6 caractères.";
+        } else if (userService.identifiantExiste(identifiant)) {
+            erreur = "Cet email ou identifiant est déjà utilisé.";
+        } else {
+            try {
+                userService.creerUtilisateur(nom, identifiant, password, role);
+            } catch (IllegalArgumentException exception) {
+                erreur = exception.getMessage();
+            }
+        }
+
+        if (erreur != null) {
+            model.addAttribute("erreur", erreur);
             model.addAttribute("fullName", nom);
             model.addAttribute("emailOrUsername", identifiant);
+            model.addAttribute("typeCompte", typeCompte);
             return "inscription";
         }
 
-        if (userService.identifiantExiste(identifiant)) {
-            model.addAttribute("erreur", "Cet email ou identifiant est déjà utilisé.");
-            model.addAttribute("fullName", nom);
-            model.addAttribute("emailOrUsername", identifiant);
-            return "inscription";
-        }
-
-        try {
-            // Le rôle est fixé côté serveur : aucun visiteur ne peut s'inscrire ADMIN/MERCHANT.
-            userService.creerUtilisateur(nom, identifiant, password, Role.CLIENT);
-        } catch (IllegalArgumentException exception) {
-            model.addAttribute("erreur", exception.getMessage());
-            model.addAttribute("fullName", nom);
-            model.addAttribute("emailOrUsername", identifiant);
-            return "inscription";
-        }
-
+        redirectAttributes.addFlashAttribute("identifiant", identifiant);
+        redirectAttributes.addFlashAttribute("compteMarchand", role == Role.MERCHANT);
         return "redirect:/login?registered";
     }
 }

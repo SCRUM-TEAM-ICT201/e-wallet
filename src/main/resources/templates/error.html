@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Erreur · E-Wallet</title>
+  <script th:src="@{/js/theme.js}"></script>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body class="acces">
+  <div>
+    <header><a th:replace="~{fragments :: logo(@{/})}"></a></header>
+    <main th:switch="${status}">
+      <th:block th:case="403"><h1>Accès refusé</h1><p>Cette page appartient à un autre espace que le vôtre.</p></th:block>
+      <th:block th:case="404"><h1>Page introuvable</h1><p>Le lien est peut-être ancien, ou la transaction n'existe pas.</p></th:block>
+      <th:block th:case="400"><h1>Demande incorrecte</h1><p>Une valeur envoyée n'est pas reconnue. Revenez en arrière et vérifiez la saisie.</p></th:block>
+      <th:block th:case="*"><h1>Une erreur est survenue</h1><p>Réessayez dans un instant.</p></th:block>
+      <a class="bouton" th:href="@{/}">Retour à l'accueil</a>
+    </main>
+  </div>
+  <aside aria-hidden="true"><p></p><svg th:replace="~{illustrations :: telephones}"></svg></aside>
+</body>
+</html>

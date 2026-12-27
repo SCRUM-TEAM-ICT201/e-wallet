@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<!-- Page d'accueil publique. Modèle : taux, pctFrais, fraisFixeXaf, pctTaxe, pctCommission (TransferSettings) -->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>E-Wallet · Portefeuille XAF, USD et EUR</title>
+  <meta name="description" content="Gérez vos soldes en francs CFA, dollars et euros, et envoyez de l'argent en voyant les frais et le taux avant de confirmer.">
+  <script th:src="@{/js/theme.js}"></script>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <link rel="stylesheet" th:href="@{/css/site.css}">
+  <script th:src="@{/js/app.js}" defer></script>
+  <script th:src="@{/js/calcul.js}" defer></script>
+  <script th:src="@{/js/simulateur.js}" defer></script>
+</head>
+<body class="site">
+  <svg th:replace="~{fragments :: icones}"></svg>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="barre">
+    <a th:replace="~{fragments :: logo(@{/})}"></a>
+    <nav aria-label="Sections">
+      <a href="#calcul">Tarifs</a>
+      <a href="#fonctionnement">Fonctionnement</a>
+      <a href="#recus">Reçus et marchands</a>
+    </nav>
+    <div class="actions">
+      <button th:replace="~{fragments :: theme}"></button>
+      <a class="bouton-secondaire" th:href="@{/login}">Se connecter</a>
+      <a class="bouton" th:href="@{/inscription}">Ouvrir un compte</a>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="ouverture">
+      <div>
+        <h1>Envoyez en francs CFA. Ils reçoivent en dollars ou en euros.</h1>
+        <p>E-Wallet réunit vos soldes XAF, USD et EUR. Vous voyez les frais, la taxe et le taux avant de confirmer.</p>
+        <div class="actions">
+          <a class="bouton" th:href="@{/inscription}">Ouvrir un compte</a>
+          <a class="bouton-secondaire" href="#calcul">Calculer un envoi</a>
+        </div>
+        <p class="note">Simulation pédagogique : aucun fonds réel.</p>
+      </div>
+      <svg th:replace="~{illustrations :: telephones}"></svg>
+    </section>
+
+    <section class="bande simulation" id="calcul">
+      <div>
+        <h2>Le coût exact, avant l'envoi</h2>
+        <p class="chapeau">Seul le montant envoyé est converti. Les frais et la taxe s'ajoutent à votre débit, et le destinataire n'a rien à payer.</p>
+        <dl class="tarifs">
+          <div><dt>Frais d'envoi</dt><dd><span th:replace="~{fragments :: taux(${pctFrais})}"></span> % + <span th:replace="~{fragments :: taux(${fraisFixeXaf})}"></span> XAF</dd></div>
+          <div><dt>Taxe, sur les frais seulement</dt><dd><span th:replace="~{fragments :: taux(${pctTaxe})}"></span> %</dd></div>
+          <div><dt>Commission, payée par le marchand</dt><dd><span th:replace="~{fragments :: taux(${pctCommission})}"></span> %</dd></div>
+        </dl>
+      </div>
+
+      <form class="carte simulateur" id="simulateur" th:action="@{/inscription}" method="get"
+          th:data-taux-usd="${taux['USD']?.toPlainString()}" th:data-taux-eur="${taux['EUR']?.toPlainString()}"
+          th:data-pct-frais="${pctFrais}" th:data-frais-fixe-xaf="${fraisFixeXaf}" th:data-pct-taxe="${pctTaxe}">
+        <label class="etiquette" for="s-montant">Vous envoyez</label>
+        <div class="saisie-montant">
+          <input class="champ" id="s-montant" type="text" inputmode="decimal" value="10000" autocomplete="off" aria-describedby="s-erreur">
+          <select class="champ" id="s-source" aria-label="Devise envoyée"><option>XAF</option><option>USD</option><option>EUR</option></select>
+        </div>
+        <p class="aide erreur" id="s-erreur" role="alert" hidden></p>
+        <dl class="details" aria-live="polite">
+          <div><dt>Frais</dt><dd id="s-frais">350 XAF</dd></div>
+          <div><dt>Taxe</dt><dd id="s-taxe">67 XAF</dd></div>
+          <div class="total"><dt>Total débité</dt><dd id="s-total">10 417 XAF</dd></div>
+          <div><dt>Taux simulé</dt><dd id="s-taux">1 USD = 600 XAF</dd></div>
+        </dl>
+        <label class="etiquette" for="s-cible">Le destinataire reçoit</label>
+        <div class="saisie-montant">
+          <output class="resultat" id="s-converti" for="s-montant s-source s-cible">16,67</output>
+          <select class="champ" id="s-cible"><option>XAF</option><option selected>USD</option><option>EUR</option></select>
+        </div>
+        <button class="bouton large" type="submit">Ouvrir un compte pour envoyer</button>
+      </form>
+    </section>
+
+    <section class="bande" id="fonctionnement">
+      <h2>De votre solde au sien,<br>sans surprise</h2>
+      <div class="etapes">
+        <article>
+          <svg th:replace="~{illustrations :: portefeuilles}"></svg>
+          <h3>Choisissez le portefeuille</h3>
+          <p>Trois soldes séparés sont ouverts dès l'inscription : XAF, USD et EUR.</p>
+        </article>
+        <article>
+          <svg th:replace="~{illustrations :: calcul}"></svg>
+          <h3>Vérifiez le détail</h3>
+          <p>Le calcul suit votre saisie. Si le solde ne suffit pas, vous savez combien il manque.</p>
+        </article>
+        <article>
+          <svg th:replace="~{illustrations :: transfert}"></svg>
+          <h3>Confirmez l'envoi</h3>
+          <p>Un récapitulatif s'affiche avant toute validation. Rien n'est débité sans votre accord.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="bande espaces" id="recus">
+      <h2>Tout se retrouve après l'envoi</h2>
+      <article>
+        <div>
+          <h3>Un reçu par transaction</h3>
+          <p>Numéro, date, taux appliqué, frais, taxe, montants débité et crédité : le reçu s'imprime ou s'enregistre en PDF.</p>
+        </div>
+        <svg th:replace="~{illustrations :: recu}"></svg>
+      </article>
+      <article>
+        <div>
+          <h3>Des paiements lisibles pour les marchands</h3>
+          <p>Chaque paiement montre le montant converti, la commission déduite et le net crédité.</p>
+        </div>
+        <svg th:replace="~{illustrations :: marchand}"></svg>
+      </article>
+    </section>
+
+    <section class="bande appel">
+      <div>
+        <h2>Ouvrez vos trois portefeuilles</h2>
+        <p>Un nom, un identifiant, un mot de passe.</p>
+      </div>
+      <a class="bouton" th:href="@{/inscription}">Ouvrir un compte</a>
+    </section>
+  </main>
+
+  <footer class="pied">
+    <a th:replace="~{fragments :: logo(@{/})}"></a>
+    <span>Projet ICT201, Université de Yaoundé I. Les taux, les frais et la taxe sont des hypothèses de l'exercice.</span>
+  </footer>
+</body>
+</html>

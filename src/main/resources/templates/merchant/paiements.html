@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<!-- FR-08. Modèle : paiements (List<TransactionView>) -->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>Paiements reçus · E-Wallet</title></head>
+<body>
+<main>
+  <div class="tete"><div><h1>Paiements reçus</h1><p>La commission est déduite du montant converti. Les frais et la taxe restent à la charge du client.</p></div><span th:replace="~{fragments :: exemple}"></span></div>
+  <section class="carte">
+    <div class="vide" th:if="${#lists.isEmpty(paiements)}"><strong>Aucun paiement reçu</strong>Les paiements de vos clients s'afficheront ici.</div>
+    <div class="tableau-conteneur" th:unless="${#lists.isEmpty(paiements)}">
+      <table class="tableau">
+        <thead><tr><th>Client</th><th>Date</th><th class="nombre">Payé</th><th>Taux</th><th class="nombre">Converti</th><th class="nombre">Commission</th><th class="nombre">Net reçu</th></tr></thead>
+        <tbody>
+          <tr th:each="p : ${paiements}">
+            <td><strong th:text="${p.sender}">Amina</strong><div class="discret">N° <span th:text="${p.id}">1</span></div></td>
+            <td class="date" th:text="${#temporals.format(p.createdAt, 'dd/MM/yyyy HH:mm')}">date</td>
+            <td class="nombre"><span th:replace="~{fragments :: montant(${p.sourceAmount}, ${p.sourceCurrency})}"></span></td>
+            <td class="discret" th:text="${p.rateLabel}">taux</td>
+            <td class="nombre"><span th:replace="~{fragments :: montant(${p.targetAmount}, ${p.targetCurrency})}"></span></td>
+            <td class="nombre">− <span th:replace="~{fragments :: montant(${p.commissionAmount}, ${p.targetCurrency})}"></span><div class="discret"><span th:replace="~{fragments :: taux(${p.commissionRate})}"></span> %</div></td>
+            <td class="nombre"><strong class="plus"><span th:replace="~{fragments :: montant(${p.receiverCredit}, ${p.targetCurrency})}"></span></strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>
