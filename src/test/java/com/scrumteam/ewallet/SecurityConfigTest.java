@@ -333,4 +333,89 @@ class SecurityConfigTest {
         )
         .andExpect(status().isForbidden());
     }
+
+    /**
+     * Un client ne peut pas accéder aux demandes globales.
+     */
+    @Test
+    void testClientAccesRechargesAdmin() throws Exception {
+
+        MockHttpSession session = connecter("clientsec");
+
+        mockMvc.perform(
+            get("/admin/recharges").session(session)
+        )
+        .andExpect(status().isForbidden());
+    }
+
+    /**
+     * Un client ne peut pas approuver une recharge.
+     */
+    @Test
+    void testClientApprobationInterdite() throws Exception {
+
+        MockHttpSession session = connecter("clientsec");
+
+        mockMvc.perform(
+            post("/admin/recharges/1/approuver")
+                .session(session)
+                .with(csrf())
+        )
+        .andExpect(status().isForbidden());
+    }
+
+    /**
+     * Un marchand ne peut pas demander de recharge.
+     */
+    @Test
+    void testMarchandRechargeInterdite() throws Exception {
+
+        MockHttpSession session = connecter("marchandsec");
+
+        mockMvc.perform(
+            post("/client/recharges")
+                .session(session)
+                .with(csrf())
+                .param("currency", "XAF")
+                .param("amount", "50000")
+        )
+        .andExpect(status().isForbidden());
+    }
+
+    /**
+     * Une demande sans jeton CSRF doit être refusée.
+     */
+    @Test
+    void testRechargeSansCsrf() throws Exception {
+
+        MockHttpSession session = connecter("clientsec");
+
+        mockMvc.perform(
+            post("/client/recharges")
+                .session(session)
+                .param("currency", "XAF")
+                .param("amount", "50000")
+        )
+        .andExpect(status().isForbidden());
+    }
+
+    /**
+     * Un client authentifié peut soumettre une demande.
+     */
+    @Test
+    void testSoumissionRechargeAutorisee() throws Exception {
+
+        MockHttpSession session = connecter("clientsec");
+
+        mockMvc.perform(
+            post("/client/recharges")
+                .session(session)
+                .with(csrf())
+                .param("currency", "XAF")
+                .param("amount", "50000")
+        )
+        .andExpect(status().is3xxRedirection())
+        .andExpect(redirectedUrl("/client/recharges"))
+        .andExpect(flash().attributeExists("success"));
+    }
 }
