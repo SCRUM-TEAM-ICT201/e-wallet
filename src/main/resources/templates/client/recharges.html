@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr"
       xmlns:th="http://www.thymeleaf.org"
@@ -8,262 +9,183 @@
 </head>
 
 <body>
+<main>
 
-
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-
-            const devise = document.getElementById("currency");
-            const montant = document.getElementById("amount");
-            const aide = document.getElementById("aideMontant");
-            const formulaire = document.getElementById("formRecharge");
-            const bouton = document.getElementById("boutonRecharge");
-
-            // Adapter le montant minimum et les décimales.
-            function actualiserMontant() {
-
-                if (devise.value === "XAF") {
-
-                    montant.min = "100";
-                    montant.step = "1";
-                    montant.placeholder = "Exemple : 50000";
-
-                    aide.textContent =
-                        "Minimum : 100 XAF. Aucune décimale autorisée.";
-
-                } else if (devise.value === "USD"
-                        || devise.value === "EUR") {
-
-                    montant.min = "1";
-                    montant.step = "0.01";
-                    montant.placeholder = "Exemple : 25.50";
-
-                    aide.textContent =
-                        "Minimum : 1 " + devise.value
-                        + ". Deux décimales maximum.";
-
-                } else {
-
-                    montant.min = "1";
-                    montant.step = "0.01";
-
-                    aide.textContent =
-                        "Montants minimums : 100 XAF, 1 USD ou 1 EUR.";
-                }
-            }
-
-            devise.addEventListener("change", actualiserMontant);
-
-            actualiserMontant();
-
-            // Empêcher les doubles soumissions du formulaire.
-            let envoiEnCours = false;
-
-            formulaire.addEventListener("submit", function (event) {
-
-                if (envoiEnCours) {
-                    event.preventDefault();
-                    return;
-                }
-
-                envoiEnCours = true;
-                bouton.disabled = true;
-                bouton.textContent = "Envoi en cours...";
-            });
-
-            // Réactiver le bouton lors du retour à la page.
-            window.addEventListener("pageshow", function () {
-                envoiEnCours = false;
-                bouton.disabled = false;
-                bouton.textContent = "Envoyer ma demande";
-            });
-        });
-    </script>
-
-
-
-    <main>
-
-        <!-- En-tête de la page -->
-        <h1 class="apparait">
-            Recharger mon portefeuille
-        </h1>
-
-        <p class="sous-titre apparait">
-            Envoyez une demande de recharge
-            à l'administrateur.
-        </p>
-
-        <!-- Message de réussite -->
-        <div class="message-succes"
-            th:if="${success}"
-            th:text="${success}"
-            role="status">
+    <!-- En-tête de la page -->
+    <header class="ev-hero ev-page apparait">
+        <img th:src="@{/img/banniere-recharge.svg}"
+             src="/img/banniere-recharge.svg"
+             alt="">
+        <div>
+            <h1>Recharger</h1>
+            <p>Demandez une recharge et suivez son statut.</p>
         </div>
+    </header>
 
-        <!-- Message d'erreur -->
-        <div class="message-erreur"
-            th:if="${error}"
-            th:text="${error}"
-            role="alert">
-        </div>
+    <!-- Message de réussite -->
+    <div class="message-succes"
+         th:if="${success}"
+         th:text="${success}"
+         role="status">
+    </div>
 
-        <!-- Formulaire de demande de recharge -->
-        <section class="carte apparait" style="--i:1">
+    <!-- Message d'erreur -->
+    <div class="message-erreur"
+         th:if="${error}"
+         th:text="${error}"
+         role="alert">
+    </div>
 
-            <h2>Nouvelle demande</h2>
+    <!-- Formulaire de demande de recharge -->
+    <section class="carte apparait" style="--i:1">
 
-            <form id="formRecharge"
-                th:action="@{/client/recharges}"
-                method="post">
+        <h2>Nouvelle demande</h2>
 
-                <!-- Sélection du portefeuille -->
-                <label class="etiquette" for="currency">
-                    Devise du portefeuille
-                </label>
+        <form th:action="@{/client/recharges}"
+              method="post">
 
-                <select class="champ"
-                        id="currency"
-                        name="currency"
-                        required>
+            <!-- Sélection du portefeuille -->
+            <label class="etiquette" for="currency">
+                Devise du portefeuille
+            </label>
 
-                    <option value="">
-                        Choisir une devise
-                    </option>
+            <select class="champ"
+                    id="currency"
+                    name="currency"
+                    required>
 
-                    <option th:each="devise : ${devises}"
-                            th:value="${devise}"
-                            th:text="${devise}">
-                    </option>
+                <option value="">Choisir une devise</option>
 
-                </select>
+                <option th:each="devise : ${devises}"
+                        th:value="${devise}"
+                        th:text="${devise}">
+                </option>
 
-                <!-- Montant demandé -->
-                <label class="etiquette" for="amount">
-                    Montant souhaité
-                </label>
+            </select>
 
-                <input class="champ"
-                        type="number"
-                        id="amount"
-                        name="amount"
-                        min="1"
-                        max="99999999999999999.99"
-                        step="0.01"
-                        placeholder="Exemple : 50000"
-                        required>
+            <!-- Montant demandé -->
+            <label class="etiquette" for="amount">
+                Montant souhaité
+            </label>
 
-                <p class="sous-titre" id="aideMontant">
-                    Montants minimums : 100 XAF, 1 USD ou 1 EUR.
-                </p>
-
-                <p class="sous-titre">
-                    Une seule demande en attente est autorisée
-                    par devise.
-                </p>
-
-                <button class="bouton"
-                        id="boutonRecharge"
-                        type="submit">
-                    Envoyer ma demande
-                </button>
-
-            </form>
+            <input class="champ"
+                   type="number"
+                   id="amount"
+                   name="amount"
+                   min="0.01"
+                   max="99999999999999999.99"
+                   step="0.01"
+                   placeholder="Exemple : 50000"
+                   required>
 
             <p class="sous-titre">
-                Votre portefeuille sera crédité
-                après validation de l'administrateur.
+                Le montant doit être positif.
+                Minimum en XAF : 100, sans décimales.
+                USD et EUR : 2 décimales au maximum.
             </p>
 
-        </section>
+            <button class="bouton" type="submit">
+                Envoyer ma demande
+            </button>
 
-        <!-- Historique des demandes du client -->
-        <section id="historique" class="carte apparait" style="--i:2">
+        </form>
 
-            <h2>Historique de mes demandes</h2>
+        <p class="sous-titre">
+            Votre portefeuille sera crédité
+            après validation de l'administrateur.
+        </p>
 
-            <!-- Cas où aucune demande n'existe -->
-            <p th:if="${#lists.isEmpty(demandes)}">
-                Vous n'avez encore effectué
-                aucune demande de recharge.
-            </p>
+    </section>
 
-            <!-- Tableau des demandes -->
-            <div th:unless="${#lists.isEmpty(demandes)}"
-                style="overflow-x:auto">
+    <!-- Historique des demandes du client -->
+    <section id="historique" class="carte apparait" style="--i:2">
 
-                <table class="tableau">
+        <h2>Historique de mes demandes</h2>
 
-                    <thead>
-                    <tr>
-                        <th>Référence</th>
-                        <th>Montant</th>
-                        <th>Devise</th>
-                        <th>Date</th>
-                        <th>Statut</th>
-                    </tr>
-                    </thead>
+        <p th:if="${#lists.isEmpty(demandes)}">
+            Vous n'avez encore effectué
+            aucune demande de recharge.
+        </p>
 
-                    <tbody>
+        <div th:unless="${#lists.isEmpty(demandes)}"
+             style="overflow-x:auto">
 
-                    <tr th:each="demande : ${demandes}">
+            <table class="tableau">
 
-                        <td th:text="${demande.id}">
-                            1
-                        </td>
+                <thead>
+                <tr>
+                    <th>Référence</th>
+                    <th>Montant</th>
+                    <th>Devise</th>
+                    <th>Date</th>
+                    <th>Statut</th>
+                </tr>
+                </thead>
 
-                        <td th:text="${#numbers.formatDecimal(
-                            demande.amount,
-                            1,
-                            'WHITESPACE',
-                            demande.wallet.currency.getFractionDigits(),
-                            'COMMA')}">
-                            50 000
-                        </td>
+                <tbody>
 
-                        <td th:text="${demande.wallet.currency}">
-                            XAF
-                        </td>
+                <tr th:each="demande : ${demandes}">
 
-                        <td th:text="${#temporals.format(
-                            demande.createdAt,
-                            'dd/MM/yyyy HH:mm')}">
-                            Date
-                        </td>
+                    <td th:text="${demande.id}">1</td>
 
-                        <!-- Affichage du statut -->
-                        <td th:switch="${demande.status.name()}">
+                    <td th:text="${#numbers.formatDecimal(
+                        demande.amount,
+                        1,
+                        'WHITESPACE',
+                        demande.wallet.currency.getFractionDigits(),
+                        'COMMA')}">
+                        50 000
+                    </td>
 
-                            <span th:case="'EN_ATTENTE'">
-                                En attente
-                            </span>
+                    <td th:text="${demande.wallet.currency}">
+                        XAF
+                    </td>
 
-                            <span th:case="'APPROUVEE'">
-                                Approuvée
-                            </span>
+                    <td th:text="${#temporals.format(
+                        demande.createdAt,
+                        'dd/MM/yyyy HH:mm')}">
+                        Date
+                    </td>
 
-                            <span th:case="'REFUSEE'">
-                                Refusée
-                            </span>
+                    <!-- Affichage du statut -->
+                    <td th:switch="${demande.status.name()}">
 
-                        </td>
+                        <span class="badge"
+                              th:case="'EN_ATTENTE'">
+                            En attente
+                        </span>
 
-                    </tr>
+                        <span class="badge badge-ok"
+                              th:case="'APPROUVEE'">
+                            Approuvée
+                        </span>
 
-                    </tbody>
+                        <span class="badge badge-ko"
+                              th:case="'REFUSEE'">
+                            Refusée
+                        </span>
 
-                </table>
+                    </td>
 
-            </div>
+                </tr>
 
-        </section>
+                </tbody>
 
-        <!-- Retour au tableau de bord -->
-        <a class="bouton-secondaire"
-        th:href="@{/client/dashboard}">
-            Retour à mon espace
-        </a>
+            </table>
 
-    </main>
+        </div>
+
+    </section>
+
+    <!-- Retour au tableau de bord -->
+    <a class="bouton-secondaire"
+       th:href="@{/client/dashboard}">
+        Retour à mon espace
+    </a>
+
+    <!-- Script de recharge -->
+    <script th:src="@{/js/recharge.js}" defer></script>
+
+</main>
 </body>
 </html>

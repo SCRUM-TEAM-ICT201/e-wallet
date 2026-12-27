@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: layout(~{::title}, ~{::main})}">
@@ -11,14 +12,19 @@
 <main class="historique-page">
 
     <!-- En-tête -->
-    <section class="historique-header">
+    <header class="ev-hero ev-page apparait">
+        <img th:src="@{/img/banniere-historique.svg}"
+             src="/img/banniere-historique.svg" alt="">
         <div>
-            <h1>Historique des transactions</h1>
-            <p class="sous-titre">
-                Retrouvez et consultez toutes vos opérations financières.
-            </p>
+            <h1>Historique</h1>
+            <p>Retrouvez vos opérations et ouvrez leurs reçus.</p>
         </div>
-    </section>
+    </header>
+
+    <!-- Note sur les données -->
+    <p class="demo-note">
+        Aperçu : données d’exemple. Ces informations ne viennent pas encore de la base de données.
+    </p>
 
     <!-- Statistiques -->
     <section class="grille historique-stats">
@@ -43,6 +49,27 @@
 
     </section>
 
+    <!-- Actions rapides -->
+    <nav class="admin-actions" aria-label="Actions rapides">
+
+        <a class="carte bloc revele" th:href="@{/client/transfert}">
+            <img class="illu"
+                 th:src="@{/img/banniere-transfert.svg}"
+                 src="/img/banniere-transfert.svg" alt="">
+            <strong>Faire un transfert →</strong>
+            <span>Envoyer de l’argent avec le détail des frais.</span>
+        </a>
+
+        <a class="carte bloc revele" th:href="@{/client/recharges}">
+            <img class="illu"
+                 th:src="@{/img/banniere-recharge.svg}"
+                 src="/img/banniere-recharge.svg" alt="">
+            <strong>Recharger →</strong>
+            <span>Demander une recharge et la suivre.</span>
+        </a>
+
+    </nav>
+
     <!-- Recherche et filtres -->
     <section class="carte historique-filtres">
 
@@ -55,11 +82,10 @@
                     Rechercher par référence ou montant
                 </label>
 
-                <input
-                    type="search"
-                    id="recherche"
-                    class="champ"
-                    placeholder="Ex. : TRX-2026-001 ou 15 000">
+                <input type="search"
+                       id="recherche"
+                       class="champ"
+                       placeholder="Ex. : TRX-2026-001 ou 15 000">
 
                 <small class="aide-recherche">
                     Saisissez une référence, un montant ou un type d'opération.
@@ -87,6 +113,17 @@
                 </select>
             </div>
 
+            <!-- Filtre par période -->
+            <div>
+                <label class="etiquette" for="du">Du</label>
+                <input type="date" id="du" class="champ">
+            </div>
+
+            <div>
+                <label class="etiquette" for="au">Au</label>
+                <input type="date" id="au" class="champ">
+            </div>
+
             <div class="historique-actions">
                 <button type="button"
                         id="reinitialiser"
@@ -111,70 +148,70 @@
             </div>
         </div>
 
-        <div style="overflow-x: auto;">
+        <div style="overflow-x:auto">
 
             <table class="tableau" id="tableTransactions">
 
                 <thead>
-                    <tr>
-                        <th>Référence</th>
-                        <th>Type</th>
-                        <th>Date</th>
-                        <th>Montant</th>
-                        <th>Statut</th>
-                        <th>Détails</th>
-                    </tr>
+                <tr>
+                    <th>Référence</th>
+                    <th>Type</th>
+                    <th>Date</th>
+                    <th>Montant</th>
+                    <th>Statut</th>
+                    <th>Détails</th>
+                </tr>
                 </thead>
 
                 <tbody>
 
-                    <tr>
-                        <td>TRX-2026-001</td>
-                        <td>Recharge</td>
-                        <td>26/12/2026</td>
-                        <td>50 000 XAF</td>
-                        <td><span class="etiquette">Réussie</span></td>
-                        <td>
-                            <a th:href="@{/client/historique/1}"
-                               class="lien-detail">Voir le reçu →</a>
-                        </td>
-                    </tr>
+                <tr>
+                    <td>TRX-2026-001</td>
+                    <td>Recharge</td>
+                    <td>26/12/2026</td>
+                    <td>50 000 XAF</td>
+                    <td><span class="etiquette">Réussie</span></td>
+                    <td>
+                        <a th:href="@{/client/historique/1}"
+                           class="lien-detail">Voir le reçu →</a>
+                    </td>
+                </tr>
 
-                    <tr>
-                        <td>TRX-2026-002</td>
-                        <td>Transfert envoyé</td>
-                        <td>25/12/2026</td>
-                        <td>15 000 XAF</td>
-                        <td><span class="etiquette">Réussie</span></td>
-                        <td>
-                            <a th:href="@{/client/historique/2}"
-                               class="lien-detail">Voir le reçu →</a>
-                        </td>
-                    </tr>
+                <tr>
+                    <td>TRX-2026-002</td>
+                    <td>Transfert envoyé</td>
+                    <td>25/12/2026</td>
+                    <td>15 000 XAF</td>
+                    <td><span class="etiquette">Réussie</span></td>
+                    <td>
+                        <a th:href="@{/client/historique/2}"
+                           class="lien-detail">Voir le reçu →</a>
+                    </td>
+                </tr>
 
-                    <tr>
-                        <td>TRX-2026-003</td>
-                        <td>Transfert reçu</td>
-                        <td>24/12/2026</td>
-                        <td>25 000 XAF</td>
-                        <td><span class="etiquette">Réussie</span></td>
-                        <td>
-                            <a th:href="@{/client/historique/3}"
-                               class="lien-detail">Voir le reçu →</a>
-                        </td>
-                    </tr>
+                <tr>
+                    <td>TRX-2026-003</td>
+                    <td>Transfert reçu</td>
+                    <td>24/12/2026</td>
+                    <td>25 000 XAF</td>
+                    <td><span class="etiquette">Réussie</span></td>
+                    <td>
+                        <a th:href="@{/client/historique/3}"
+                           class="lien-detail">Voir le reçu →</a>
+                    </td>
+                </tr>
 
-                    <tr>
-                        <td>TRX-2026-004</td>
-                        <td>Recharge</td>
-                        <td>23/12/2026</td>
-                        <td>30 000 XAF</td>
-                        <td><span class="etiquette">En attente</span></td>
-                        <td>
-                            <a th:href="@{/client/historique/4}"
-                               class="lien-detail">Voir le reçu →</a>
-                        </td>
-                    </tr>
+                <tr>
+                    <td>TRX-2026-004</td>
+                    <td>Recharge</td>
+                    <td>23/12/2026</td>
+                    <td>30 000 XAF</td>
+                    <td><span class="etiquette">En attente</span></td>
+                    <td>
+                        <a th:href="@{/client/historique/4}"
+                           class="lien-detail">Voir le reçu →</a>
+                    </td>
+                </tr>
 
                 </tbody>
 
@@ -201,6 +238,8 @@
         const recherche = document.getElementById("recherche");
         const type = document.getElementById("type");
         const statut = document.getElementById("statut");
+        const du = document.getElementById("du");
+        const au = document.getElementById("au");
         const reinitialiser = document.getElementById("reinitialiser");
 
         const lignes = document.querySelectorAll(
@@ -215,6 +254,9 @@
             const typeChoisi = type.value.toLowerCase();
             const statutChoisi = statut.value.toLowerCase();
 
+            const dateDebut = du.value;
+            const dateFin = au.value;
+
             let nombreVisible = 0;
 
             lignes.forEach(ligne => {
@@ -222,15 +264,29 @@
                 const contenu = ligne.textContent.toLowerCase();
 
                 const correspondRecherche = contenu.includes(texte);
+
                 const correspondType =
                     typeChoisi === "" || contenu.includes(typeChoisi);
+
                 const correspondStatut =
                     statutChoisi === "" || contenu.includes(statutChoisi);
+
+                // Conversion de la date JJ/MM/AAAA en AAAA-MM-JJ
+                const dateTransaction = ligne.cells[2]
+                    .textContent.trim()
+                    .split("/")
+                    .reverse()
+                    .join("-");
+
+                const correspondDate =
+                    (!dateDebut || dateTransaction >= dateDebut) &&
+                    (!dateFin || dateTransaction <= dateFin);
 
                 const visible =
                     correspondRecherche &&
                     correspondType &&
-                    correspondStatut;
+                    correspondStatut &&
+                    correspondDate;
 
                 ligne.style.display = visible ? "" : "none";
 
@@ -242,14 +298,21 @@
             aucunResultat.hidden = nombreVisible > 0;
         }
 
+        // Événements des filtres
         recherche.addEventListener("input", filtrerTransactions);
         type.addEventListener("change", filtrerTransactions);
         statut.addEventListener("change", filtrerTransactions);
+        du.addEventListener("change", filtrerTransactions);
+        au.addEventListener("change", filtrerTransactions);
 
+        // Réinitialisation de tous les filtres
         reinitialiser.addEventListener("click", () => {
+
             recherche.value = "";
             type.value = "";
             statut.value = "";
+            du.value = "";
+            au.value = "";
 
             filtrerTransactions();
         });

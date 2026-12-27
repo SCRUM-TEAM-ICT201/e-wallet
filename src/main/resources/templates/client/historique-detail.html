@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: layout(~{::title}, ~{::main})}">
@@ -7,132 +8,129 @@
 </head>
 
 <body>
-
 <main class="historique-page">
 
-    <section class="historique-header">
-        <h1>Reçu de transaction</h1>
-        <p>Consultez les détails de votre opération.</p>
-    </section>
+    <script th:src="@{/js/recu.js}" defer></script>
 
-    <section class="carte ticket-transaction">
+    <ol class="ev-pas">
+        <li class="actif">Saisie</li>
+        <li class="actif">Confirmation</li>
+        <li class="actif">Reçu</li>
+    </ol>
 
-        <!-- En-tête du reçu -->
-        <div class="recu-header">
-            <div class="recu-logo">
-                <span class="recu-logo-icon">E</span>
-                <div>
-                    <h2>E-Wallet</h2>
-                    <span>Digital Wallet</span>
-                </div>
-            </div>
-
-            <span class="recu-label">REÇU DE TRANSACTION</span>
+    <header class="ev-hero rc-hero">
+        <img th:src="@{/img/banniere-recu.svg}"
+             src="/img/banniere-recu.svg" alt="">
+        <div>
+            <h1>Reçu</h1>
+            <p>La preuve détaillée de votre transaction.</p>
         </div>
+    </header>
 
-        <hr>
-
-        <!-- Statut -->
-        <div class="recu-statut">
-            <span class="recu-check">✓</span>
-            <span>Transaction réussie</span>
+    <!-- Recharge effectuée -->
+    <article th:if="${idTransaction == 1}" class="rc-ticket apparait">
+        <div class="rc-coche" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="3"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12.5l4.5 4.5L19 7.5"></path>
+            </svg>
         </div>
+        <p class="rc-etat">Recharge effectuée</p>
+        <p class="rc-grand">50 000 XAF</p>
+        <dl class="rc-liste revele">
+            <div class="rc-ligne"><dt>Numéro de transaction</dt><dd>TRX-2026-001</dd></div>
+            <div class="rc-ligne"><dt>Date</dt><dd>26/12/2026</dd></div>
+            <div class="rc-ligne"><dt>Type</dt><dd>Recharge</dd></div>
+        </dl>
+        <hr class="rc-sep">
+        <dl class="rc-liste revele">
+            <div class="rc-ligne rc-ligne--fort"><dt>Montant crédité</dt><dd>50 000 XAF</dd></div>
+        </dl>
+        <p class="rc-mention">Application pédagogique : données d'exemple, aucun fonds réel n'a été déplacé.</p>
+    </article>
 
-        <!-- Montant -->
-        <div class="recu-montant">
-            <p>Montant de la transaction</p>
-            <h1>15 000 <span>XAF</span></h1>
-            <p class="recu-date">27 décembre 2026</p>
+    <!-- Transfert envoyé -->
+    <article th:if="${idTransaction == 2}" class="rc-ticket apparait">
+        <div class="rc-coche" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="3"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12.5l4.5 4.5L19 7.5"></path>
+            </svg>
         </div>
+        <p class="rc-etat">Transfert effectué</p>
+        <p class="rc-grand">15 000 XAF</p>
+        <dl class="rc-liste revele">
+            <div class="rc-ligne"><dt>Numéro de transaction</dt><dd>TRX-2026-002</dd></div>
+            <div class="rc-ligne"><dt>Date</dt><dd>25/12/2026</dd></div>
+            <div class="rc-ligne"><dt>Type</dt><dd>Transfert envoyé</dd></div>
+        </dl>
+        <hr class="rc-sep">
+        <dl class="rc-liste revele">
+            <div class="rc-ligne"><dt>Montant envoyé</dt><dd>15 000 XAF</dd></div>
+            <div class="rc-ligne"><dt>Frais de transaction</dt><dd>475,00 XAF</dd></div>
+            <div class="rc-ligne"><dt>Taxe sur les frais</dt><dd>91,4375 XAF</dd></div>
+            <div class="rc-ligne rc-ligne--fort"><dt>Total débité</dt><dd>15 566,4375 XAF</dd></div>
+        </dl>
+        <p class="rc-mention">Application pédagogique : données d'exemple, aucun fonds réel n'a été déplacé.</p>
+    </article>
 
-        <hr>
-
-        <!-- Référence -->
-        <div class="recu-reference">
-            <span>RÉFÉRENCE DE TRANSACTION</span>
-            <strong th:text="${'TRX-2026-' + idTransaction}">
-                TRX-2026-001
-            </strong>
+    <!-- Transfert reçu -->
+    <article th:if="${idTransaction == 3}" class="rc-ticket apparait">
+        <div class="rc-coche" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="3"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12.5l4.5 4.5L19 7.5"></path>
+            </svg>
         </div>
+        <p class="rc-etat">Transfert reçu</p>
+        <p class="rc-grand">25 000 XAF</p>
+        <dl class="rc-liste revele">
+            <div class="rc-ligne"><dt>Numéro de transaction</dt><dd>TRX-2026-003</dd></div>
+            <div class="rc-ligne"><dt>Date</dt><dd>24/12/2026</dd></div>
+            <div class="rc-ligne"><dt>Type</dt><dd>Transfert reçu</dd></div>
+        </dl>
+        <hr class="rc-sep">
+        <dl class="rc-liste revele">
+            <div class="rc-ligne rc-ligne--fort"><dt>Montant crédité</dt><dd>25 000 XAF</dd></div>
+        </dl>
+        <p class="rc-mention">Application pédagogique : données d'exemple, aucun fonds réel n'a été déplacé.</p>
+    </article>
 
-        <hr>
+    <!-- Recharge en attente -->
+    <article th:if="${idTransaction == 4}" class="rc-ticket apparait">
+        <div class="rc-coche rc-attente" aria-hidden="true">…</div>
+        <p class="rc-etat">Recharge en attente</p>
+        <p class="rc-grand">30 000 XAF</p>
+        <dl class="rc-liste revele">
+            <div class="rc-ligne"><dt>Numéro de transaction</dt><dd>TRX-2026-004</dd></div>
+            <div class="rc-ligne"><dt>Date</dt><dd>23/12/2026</dd></div>
+            <div class="rc-ligne"><dt>Type</dt><dd>Recharge</dd></div>
+        </dl>
+        <hr class="rc-sep">
+        <dl class="rc-liste revele">
+            <div class="rc-ligne rc-ligne--fort"><dt>Montant en attente</dt><dd>30 000 XAF</dd></div>
+        </dl>
+        <p class="rc-mention">Application pédagogique : données d'exemple, aucun fonds réel n'a été déplacé.</p>
+    </article>
 
-        <!-- Informations -->
-        <div class="recu-details">
+    <!-- Actions -->
+    <div class="rc-actions">
+        <button type="button" class="bouton" data-imprimer>
+            Imprimer ou enregistrer en PDF
+        </button>
 
-            <h3>Détails de l'opération</h3>
+        <a class="bouton-secondaire" th:href="@{/client/historique}">
+            Retour à l'historique
+        </a>
 
-            <div class="recu-ligne">
-                <span>Type d'opération</span>
-                <strong>Transfert</strong>
-            </div>
-
-            <div class="recu-ligne">
-                <span>Date et heure</span>
-                <strong>27/12/2026</strong>
-            </div>
-
-            <div class="recu-ligne">
-                <span>Statut</span>
-                <strong class="recu-valide">Réussie</strong>
-            </div>
-
-            <div class="recu-ligne">
-                <span>Devise</span>
-                <strong>XAF</strong>
-            </div>
-
-        </div>
-
-        <hr>
-
-        <!-- Participants -->
-        <div class="recu-participants">
-
-            <h3>Participants</h3>
-
-            <div class="recu-personne">
-                <div class="recu-avatar">E</div>
-                <div>
-                    <span>EXPÉDITEUR</span>
-                    <strong>Client E-Wallet</strong>
-                </div>
-            </div>
-
-            <div class="recu-personne">
-                <div class="recu-avatar">R</div>
-                <div>
-                    <span>DESTINATAIRE</span>
-                    <strong>Utilisateur de démonstration</strong>
-                </div>
-            </div>
-
-        </div>
-
-        <div class="recu-footer">
-            <strong>Merci d'utiliser E-Wallet.</strong>
-            <p>Votre portefeuille numérique, simplement.</p>
-        </div>
-
-        <!-- Actions -->
-        <div class="ticket-actions">
-
-            <button type="button"
-                    class="bouton"
-                    onclick="window.print()">
-                Télécharger le reçu en PDF
-            </button>
-
-            <a th:href="@{/client/historique}"
-               class="bouton bouton-secondaire">
-                Retour à l'historique
-            </a>
-
-        </div>
-
-    </section>
+        <a class="bouton-secondaire" th:href="@{/client/dashboard}">
+            Retour à mon espace
+        </a>
+    </div>
 
 </main>
-
 </body>
 </html>
