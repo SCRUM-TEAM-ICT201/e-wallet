@@ -94,6 +94,27 @@ public class ClientController {
     /**
      * API JSON du tableau de bord conservée.
      */
+        /**
+     * Affichage de la page historique des transactions.
+     * Les données sont fictives pour la maquette frontend.
+     */
+    @GetMapping("/historique")
+    public String afficherHistorique() {
+        return "client/historique";
+    }
+    /**
+ * Affichage du détail d'une transaction fictive.
+ * Données utilisées uniquement pour la maquette frontend.
+ */
+@GetMapping("/historique/{id}")
+public String afficherDetailHistorique(
+        @org.springframework.web.bind.annotation.PathVariable Long id,
+        Model model) {
+
+    model.addAttribute("idTransaction", id);
+
+    return "client/historique-detail";
+}
     @GetMapping("/api/dashboard")
     @ResponseBody
     public Map<String, Object> dashboardApi(Principal principal) {

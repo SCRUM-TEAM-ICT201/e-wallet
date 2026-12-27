@@ -470,3 +470,89 @@ h1, h2, h3 { letter-spacing: -.02em; }
   .fond .piece { display: none; }
   .js .revele { opacity: 1; transform: none; }
 }
+/* ===================== HISTORIQUE DES TRANSACTIONS ===================== */
+
+.historique-page {
+  width: 100%;
+}
+
+.historique-header {
+  margin-bottom: 28px;
+}
+
+.historique-header h1 {
+  margin-bottom: 8px;
+}
+
+.historique-header p {
+  color: var(--texte-doux);
+}
+
+.historique-stats {
+  margin-top: 24px;
+}
+
+.historique-stats .carte {
+  min-height: 120px;
+}
+
+.historique-filtres {
+  margin-top: 24px;
+}
+
+.historique-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 16px;
+}
+
+.historique-form > div {
+  flex: 1;
+  min-width: 180px;
+}
+
+.historique-form label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--texte-doux);
+  font-size: 14px;
+}
+
+.historique-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.historique-table {
+  margin-top: 24px;
+}
+
+.historique-table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.historique-retour {
+  margin-top: 24px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 600px) {
+  .historique-header h1 {
+    font-size: 25px;
+  }
+
+  .historique-table-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .historique-form > div {
+    min-width: 100%;
+  }
+}

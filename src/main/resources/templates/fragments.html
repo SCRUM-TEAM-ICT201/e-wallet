@@ -56,11 +56,11 @@
 
       <!-- Navigation du client -->
       <th:block th:if="${role == 'CLIENT'}">
-          <a th:href="@{/client/dashboard}">Mon espace</a>
-          <a th:href="@{/client/transfert}">Envoyer</a>
-          <a th:href="@{/client/recharges}">Recharger</a>
-      </th:block>
-
+    <a th:href="@{/client/dashboard}">Mon espace</a>
+    <a th:href="@{/client/historique}">Historique</a>
+    <a th:href="@{/client/transfert}">Envoyer</a>
+    <a th:href="@{/client/recharges}">Recharger</a>
+</th:block>
       <!-- Navigation du marchand -->
       <a th:if="${role == 'MERCHANT'}"
         th:href="@{/merchant/dashboard}">

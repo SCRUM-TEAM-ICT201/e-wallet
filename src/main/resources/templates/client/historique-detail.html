@@ -1,0 +1,94 @@
+```html
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+
+<head>
+    <title>Détail de la transaction · E-Wallet</title>
+</head>
+
+<body>
+
+<main class="historique-page">
+
+    <section class="historique-header">
+        <h1>Détail de la transaction</h1>
+        <p>Consultez les informations de votre opération.</p>
+    </section>
+
+    <section class="carte ticket-transaction">
+
+        <div class="ticket-entete">
+            <h2>E-Wallet</h2>
+            <span class="etiquette">Ticket de démonstration</span>
+        </div>
+
+        <hr>
+
+        <div class="ticket-reference">
+            <p>Référence de transaction</p>
+            <h3 th:text="${'TRX-2026-' + idTransaction}">
+                TRX-2026-001
+            </h3>
+        </div>
+
+        <div class="ticket-informations">
+
+            <div>
+                <span>Type d'opération</span>
+                <strong>Transfert</strong>
+            </div>
+
+            <div>
+                <span>Date</span>
+                <strong>27/12/2026</strong>
+            </div>
+
+            <div>
+                <span>Montant</span>
+                <strong>15 000 XAF</strong>
+            </div>
+
+            <div>
+                <span>Statut</span>
+                <strong class="statut-reussi">Réussie (démo)</strong>
+            </div>
+
+            <div>
+                <span>Expéditeur</span>
+                <strong>Client E-Wallet</strong>
+            </div>
+
+            <div>
+                <span>Destinataire</span>
+                <strong>Utilisateur de démonstration</strong>
+            </div>
+
+        </div>
+
+        <hr>
+
+        <p class="ticket-avertissement">
+            Les informations affichées sont fictives et servent uniquement
+            à la présentation de la maquette frontend.
+        </p>
+
+        <div class="ticket-actions">
+            <button type="button" class="bouton"
+                    onclick="window.print()">
+                Imprimer le ticket
+            </button>
+
+            <a th:href="@{/client/historique}"
+               class="bouton bouton-secondaire">
+                Retour à l'historique
+            </a>
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>
+```
