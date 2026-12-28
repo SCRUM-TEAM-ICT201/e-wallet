@@ -7,7 +7,6 @@
 <main>
   <div class="tete sans-impression">
     <a class="lien" th:href="@{/client/historique}"><svg th:replace="~{fragments :: i('retour')}"></svg>Historique</a>
-    <span th:replace="~{fragments :: exemple}"></span>
   </div>
   <article class="carte recu" th:with="t=${transaction}, src=${transaction.sourceCurrency}, dst=${transaction.targetCurrency}">
     <header>

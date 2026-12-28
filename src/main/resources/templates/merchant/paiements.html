@@ -5,7 +5,7 @@
 <head><title>Paiements reçus · E-Wallet</title></head>
 <body>
 <main>
-  <div class="tete"><div><h1>Paiements reçus</h1><p>La commission est déduite du montant converti. Les frais et la taxe restent à la charge du client.</p></div><span th:replace="~{fragments :: exemple}"></span></div>
+  <div class="tete"><div><h1>Paiements reçus</h1><p>La commission est déduite du montant converti. Les frais et la taxe restent à la charge du client.</p></div></div>
   <section class="carte">
     <div class="vide" th:if="${#lists.isEmpty(paiements)}"><strong>Aucun paiement reçu</strong>Les paiements de vos clients s'afficheront ici.</div>
     <div class="tableau-conteneur" th:unless="${#lists.isEmpty(paiements)}">

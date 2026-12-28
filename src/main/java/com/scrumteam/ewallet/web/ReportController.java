@@ -1,5 +1,6 @@
 package com.scrumteam.ewallet.web;
 
+import com.scrumteam.ewallet.service.report.ReportService;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -11,6 +12,12 @@ import java.time.LocalDate;
 /** Synthèses journalières et mensuelles (FR-10). */
 @Controller
 public class ReportController {
+
+    private final ReportService reportService;
+
+    public ReportController(ReportService reportService) {
+        this.reportService = reportService;
+    }
 
     @GetMapping("/admin/rapports")
     public String afficherRapport(
@@ -24,8 +31,7 @@ public class ReportController {
         LocalDate debut = mensuel ? jour.withDayOfMonth(1) : jour;
         LocalDate fin = mensuel ? jour.withDayOfMonth(jour.lengthOfMonth()) : jour;
 
-        // TODO backend : calculer la synthèse entre "debut" et "fin" inclus.
-        model.addAttribute("rapport", SampleData.report(debut, fin));
+        model.addAttribute("rapport", reportService.genererRapport(debut, fin));
         model.addAttribute("periode", mensuel ? "mois" : "jour");
         model.addAttribute("date", jour);
         model.addAttribute("precedent", mensuel ? jour.minusMonths(1) : jour.minusDays(1));

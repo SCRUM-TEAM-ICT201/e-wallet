@@ -20,7 +20,7 @@
     </article>
   </section>
   <section class="carte">
-    <div class="carte-tete"><h2>Derniers paiements</h2><span th:replace="~{fragments :: exemple}"></span></div>
+    <div class="carte-tete"><h2>Derniers paiements</h2></div>
     <div class="vide" th:if="${#lists.isEmpty(paiements)}"><strong>Aucun paiement reçu</strong>Les paiements de vos clients s'afficheront ici.</div>
     <div class="tableau-conteneur" th:unless="${#lists.isEmpty(paiements)}">
       <table class="tableau">

@@ -1,9 +1,11 @@
 package com.scrumteam.ewallet;
 
+import com.scrumteam.ewallet.exception.InvalidRateException;
 import com.scrumteam.ewallet.service.calcul.MoneyUtils;
-import com.scrumteam.ewallet.web.SampleData;
+import com.scrumteam.ewallet.service.rate.ExchangeRateService;
+import com.scrumteam.ewallet.service.transfer.TransferService;
+import com.scrumteam.ewallet.web.TransactionView;
 import com.scrumteam.ewallet.web.TransactionView.TransactionType;
-import com.scrumteam.ewallet.web.TransferSettings;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -15,7 +17,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
 import java.security.Principal;
@@ -30,27 +31,28 @@ public class ClientController {
 
     private final UserService userService;
     private final WalletService walletService;
+    private final ExchangeRateService exchangeRateService;
+    private final TransferService transferService;
 
     public ClientController(UserService userService,
-                            WalletService walletService) {
+                            WalletService walletService,
+                            ExchangeRateService exchangeRateService,
+                            TransferService transferService) {
         this.userService = userService;
         this.walletService = walletService;
+        this.exchangeRateService = exchangeRateService;
+        this.transferService = transferService;
     }
 
-    /**
-     * Tableau de bord client.
-     */
+    /** Tableau de bord client. */
     @GetMapping("/dashboard")
     public String dashboard(Principal principal, Model model) {
 
-        User user = userService
-                .rechercherParIdentifiant(principal.getName())
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Utilisateur introuvable"));
+        User user = getUtilisateurConnecte(principal);
 
         model.addAttribute("nomComplet", user.getFullName());
         Map<Currency, BigDecimal> soldes = walletService.getSoldes(user.getId());
-        Map<String, BigDecimal> taux = TransferSettings.ratesInXaf();
+        Map<String, BigDecimal> taux = exchangeRateService.getRatesInXaf();
         BigDecimal total = soldes.entrySet().stream()
                 .map(s -> s.getValue().multiply(
                         taux.getOrDefault(s.getKey().name(), BigDecimal.ONE)))
@@ -60,8 +62,7 @@ public class ClientController {
         model.addAttribute("totalXaf", MoneyUtils.arrondir(total, Currency.XAF));
         model.addAttribute("xaf", Currency.XAF);
         model.addAttribute("taux", taux);
-        // TODO backend : dernières transactions de l'utilisateur connecté.
-        model.addAttribute("transactions", SampleData.clientTransactions());
+        model.addAttribute("transactions", transferService.getRecentes(user.getId(), 5));
 
         return "client/dashboard";
     }
@@ -73,11 +74,7 @@ public class ClientController {
         return "client/transfert";
     }
 
-    /**
-     * Envoi d'un transfert (FR-03 à FR-08).
-     * Démonstration : la saisie est contrôlée et l'écran « Envoyé » s'affiche,
-     * mais aucun solde ne bouge tant que le service de transfert n'est pas raccordé.
-     */
+    /** Exécution d'un transfert réel et redirection vers le reçu (FR-03 à FR-08). */
     @PostMapping("/transfert")
     public String envoyerTransfert(
             @RequestParam String destinataire,
@@ -85,53 +82,44 @@ public class ClientController {
             @RequestParam Currency deviseCible,
             @RequestParam String montant,
             Principal principal,
-            Model model,
-            RedirectAttributes redirectAttributes) {
+            Model model) {
 
         String identifiant = destinataire.trim();
-        String erreur = controlerSaisie(identifiant, montant, principal.getName());
-
+        String montantNettoye = montant.trim();
         Map<String, Object> saisie = Map.of(
                 "destinataire", identifiant,
                 "deviseSource", deviseSource,
                 "deviseCible", deviseCible,
-                "montant", montant);
+                "montant", montantNettoye);
 
-        if (erreur != null) {
+        if (!montantNettoye.matches("\\d{1,15}(\\.\\d{1,2})?")
+                || new BigDecimal(montantNettoye).signum() <= 0) {
             preparerTransfert(principal, model);
             model.addAllAttributes(saisie);
-            model.addAttribute("erreur", erreur);
+            model.addAttribute("erreur", "Saisissez un montant supérieur à zéro.");
             return "client/transfert";
         }
 
-        // TODO backend : exécuter le transfert ici (solde, frais, taxe, conversion),
-        //  puis renvoyer "redirect:/client/recu/" + id à la place des lignes suivantes.
-        saisie.forEach(redirectAttributes::addFlashAttribute);
-        redirectAttributes.addFlashAttribute("envoye", true);
-        return "redirect:/client/transfert";
+        try {
+            TransactionView tx = transferService.transferer(
+                    principal.getName(),
+                    identifiant,
+                    deviseSource,
+                    deviseCible,
+                    new BigDecimal(montantNettoye));
+            return "redirect:/client/recu/" + tx.id();
+        } catch (IllegalArgumentException | InvalidRateException exception) {
+            preparerTransfert(principal, model);
+            model.addAllAttributes(saisie);
+            model.addAttribute("erreur", exception.getMessage());
+            return "client/transfert";
+        }
     }
 
-    /** Message d'erreur, ou null si la saisie est valide. */
-    private String controlerSaisie(String destinataire, String montant, String expediteur) {
-        if (destinataire.isEmpty() || !userService.identifiantExiste(destinataire)) {
-            return "Aucun compte ne correspond à ce destinataire.";
-        }
-        if (destinataire.equalsIgnoreCase(expediteur)) {
-            return "Vous ne pouvez pas vous envoyer de l'argent à vous-même.";
-        }
-        if (!montant.matches("\\d{1,15}(\\.\\d{1,2})?") || new BigDecimal(montant).signum() == 0) {
-            return "Saisissez un montant supérieur à zéro.";
-        }
-        return null;
-    }
-
-    /** Soldes réels ; taux et paramètres de calcul provisoires. */
+    /** Soldes réels, taux de change actifs et paramètres de calcul. */
     private void preparerTransfert(Principal principal, Model model) {
 
-        User user = userService
-                .rechercherParIdentifiant(principal.getName())
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Utilisateur introuvable"));
+        User user = getUtilisateurConnecte(principal);
 
         Map<Currency, BigDecimal> soldesOriginaux =
                 walletService.getSoldes(user.getId());
@@ -146,11 +134,12 @@ public class ClientController {
         }
 
         model.addAttribute("soldes", soldes);
-        TransferSettings.addTo(model);
-        // TODO backend : derniers destinataires de l'utilisateur connecté.
-        model.addAttribute("destinatairesRecents", SampleData.recentRecipients().stream()
-                .filter(userService::identifiantExiste)
-                .toList());
+        model.addAttribute("taux", exchangeRateService.getRatesInXaf());
+        model.addAttribute("pctFrais", new BigDecimal("2.5"));
+        model.addAttribute("fraisFixeXaf", new BigDecimal("100"));
+        model.addAttribute("pctTaxe", transferService.getTaxRatePercent());
+        model.addAttribute("pctCommission", transferService.getCommissionRatePercent());
+        model.addAttribute("destinatairesRecents", transferService.getDestinatairesRecents(user.getId()));
     }
 
     /** Historique du client connecté (FR-09), filtrable par type et par période. */
@@ -161,14 +150,11 @@ public class ClientController {
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate du,
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate au,
+            Principal principal,
             Model model) {
 
-        // TODO backend : transactions envoyées ou reçues par l'utilisateur connecté.
-        model.addAttribute("transactions", SampleData.clientTransactions().stream()
-                .filter(t -> type == null || t.type() == type)
-                .filter(t -> du == null || !t.createdAt().toLocalDate().isBefore(du))
-                .filter(t -> au == null || !t.createdAt().toLocalDate().isAfter(au))
-                .toList());
+        User user = getUtilisateurConnecte(principal);
+        model.addAttribute("transactions", transferService.getHistorique(user.getId(), type, du, au));
         model.addAttribute("type", type);
         model.addAttribute("du", du);
         model.addAttribute("au", au);
@@ -177,13 +163,12 @@ public class ClientController {
 
     /** Reçu d'une transaction (FR-09). */
     @GetMapping({"/recu/{id}", "/historique/{id}"})
-    public String afficherRecu(@PathVariable Long id, Model model) {
+    public String afficherRecu(@PathVariable Long id, Principal principal, Model model) {
 
-        // TODO backend : 404 aussi si la transaction n'appartient pas à l'utilisateur connecté.
-        model.addAttribute("transaction", SampleData.clientTransactions().stream()
-                .filter(t -> t.id().equals(id))
-                .findFirst()
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND)));
+        User user = getUtilisateurConnecte(principal);
+        TransactionView tx = transferService.getRecu(id, user.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        model.addAttribute("transaction", tx);
         return "client/recu";
     }
 
@@ -198,10 +183,7 @@ public class ClientController {
     @ResponseBody
     public Map<String, Object> dashboardApi(Principal principal) {
 
-        User user = userService
-                .rechercherParIdentifiant(principal.getName())
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Utilisateur introuvable"));
+        User user = getUtilisateurConnecte(principal);
 
         Map<String, Object> resultat = new LinkedHashMap<>();
 
@@ -213,5 +195,11 @@ public class ClientController {
                 walletService.getSoldes(user.getId()));
 
         return resultat;
+    }
+
+    private User getUtilisateurConnecte(Principal principal) {
+        return userService
+                .rechercherParIdentifiant(principal.getName())
+                .orElseThrow(() -> new IllegalArgumentException("Utilisateur introuvable"));
     }
 }

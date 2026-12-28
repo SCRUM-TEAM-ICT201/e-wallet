@@ -16,6 +16,13 @@ class TaxeCalculatorTest {
     }
 
     @Test
+    void calculerTaxe_sur350EnXaf_doitDonner67SansDecimale() {
+        // Règle projet : XAF sans décimale, arrondi HALF_UP (67,375 -> 67)
+        BigDecimal resultat = calculator.calculerTaxe(new BigDecimal("350"), com.scrumteam.ewallet.Currency.XAF);
+        assertEquals(new BigDecimal("67"), resultat);
+    }
+
+    @Test
     void calculerTaxe_refuseUnMontantNegatif() {
         assertThrows(IllegalArgumentException.class,
             () -> calculator.calculerTaxe(new BigDecimal("-100")));
