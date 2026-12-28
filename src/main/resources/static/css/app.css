@@ -11,7 +11,7 @@
 }
 :root {
   /* light-dark(clair, sombre) : suit le système, ou le choix fait avec le bouton de thème */
-  color-scheme: light dark;
+  color-scheme: light;
   --fond: light-dark(#f5f5f5, #0b0b0b);
   --surface: light-dark(#fff, #141414);
   --texte: light-dark(#141414, #f2f2f2);
@@ -300,6 +300,26 @@ select.champ {
 .suivi li[data-etat]:not([data-etat=""]) { color: var(--texte); }
 .suivi .coche { position: relative; z-index: 1; margin-bottom: 8px; background: var(--surface); border-color: var(--trait-champ); }
 .suivi [data-etat="attente"] .coche { border-color: var(--attente); box-shadow: 0 0 0 4px var(--attente-fond); }
+
+/* Mise en évidence du résultat d'une demande de recharge */
+.suivi li[data-etat="fait"] > .coche {
+  color: var(--vert);
+  border-color: var(--vert);
+  background: var(--succes-fond);
+  box-shadow: 0 0 0 3px var(--succes-fond);
+}
+
+.suivi li[data-etat="refus"] {
+  color: var(--erreur);
+}
+
+.suivi li[data-etat="refus"] > .coche {
+  color: var(--erreur);
+  border-color: var(--erreur);
+  background: var(--erreur-fond);
+  box-shadow: 0 0 0 3px var(--erreur-fond);
+}
+
 .suivi li:not(:last-child)::after { content: ""; position: absolute; top: 12px; left: 26px; right: 0; height: 2px; background: var(--trait-champ); }
 
 dialog { width: min(460px, calc(100vw - 32px)); padding: 28px; color: var(--texte); background: var(--surface); border: 1px solid var(--trait); border-radius: var(--rayon); }
@@ -409,3 +429,22 @@ dialog .actions > * { flex: 1; }
 .a-reveler.est-visible { opacity: 1; translate: 0 0; }
 @media (prefers-reduced-motion: reduce) { .a-reveler { opacity: 1; translate: none; } }
 @media print { .a-reveler { opacity: 1; translate: none; } }
+
+/* Arrière-plan animé */
+.fond-pieces { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 30; }
+.piece-fond { position: absolute; top: 100%; width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid var(--texte); color: var(--texte); display: grid; place-items: center; font-size: 12px; font-weight: 800; opacity: .11; animation: monter linear infinite; }
+@keyframes monter { to { translate: 0 -120vh; rotate: 360deg; } }
+/* Envoi : les deux téléphones de la page de transfert */
+.duo { position: relative; flex: none; width: min(100%, 360px); height: 190px; display: flex; justify-content: space-between; }
+.duo .tel { width: 40%; border: 5px solid #333; border-radius: 24px; background: #111; color: #fff; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; padding: 8px; text-align: center; }
+.tel-nom { font-weight: 700; font-size: .9rem; max-width: 100%; overflow-wrap: anywhere; }
+.tel-montant { font-weight: 800; font-size: .95rem; }
+.recoit-tel .tel-montant { color: #34d399; }
+.en-envoi .recoit-tel .tel-montant { opacity: 0; animation: paraitre .5s 2.4s forwards; }
+.en-envoi .recoit-tel { animation: recevoir .5s 2.4s; }
+.piece-vol { position: absolute; top: 80px; left: 30%; width: 28px; height: 28px; border-radius: 50%; background: #10b981; color: #04130d; display: grid; place-items: center; font-weight: 800; opacity: 0; animation: voler 1.2s ease-in-out both; }
+@keyframes voler { 0% { opacity: 0; transform: scale(.4); } 20% { opacity: 1; } 50% { transform: translateY(-70px) rotate(180deg); } 85% { opacity: 1; } 100% { left: 66%; opacity: 0; transform: scale(.4) rotate(360deg); } }
+@keyframes paraitre { to { opacity: 1; } }
+@keyframes recevoir { 50% { transform: scale(1.07); border-color: #10b981; } }
+@media print { .fond-pieces { display: none; } }
+.bandeau > .duo { order: 2; margin-left: auto; } @media (max-width: 760px) { .bandeau > .duo { margin: 0 auto; } }
