@@ -12,33 +12,33 @@
 :root {
   /* light-dark(clair, sombre) : suit le système, ou le choix fait avec le bouton de thème */
   color-scheme: light dark;
-  --fond: light-dark(#f4f6f5, #0c0f0e);
-  --surface: light-dark(#fff, #151a18);
-  --texte: light-dark(#131715, #edf2ef);
-  --texte-doux: light-dark(#58615c, #a3aea8);
-  --trait: light-dark(#dfe3e1, #29312d);
-  --trait-champ: light-dark(#87908b, #66726c);
+  --fond: light-dark(#f5f5f5, #0b0b0b);
+  --surface: light-dark(#fff, #141414);
+  --texte: light-dark(#141414, #f2f2f2);
+  --texte-doux: light-dark(#565656, #b0b0b0);
+  --trait: light-dark(#e2e2e2, #2b2b2b);
+  --trait-champ: light-dark(#8a8a8a, #6e6e6e);
   --vert: light-dark(#0a7352, #34d399);
   --action: light-dark(#0a7352, #10b981);
   --action-survol: light-dark(#075a40, #34d399);
   --action-texte: light-dark(#fff, #04130d);
   --succes-fond: light-dark(#e3f4ec, #12301f);
   --focus: light-dark(#10b981, #6ee7b7);
-  --pan: light-dark(#dcefe5, #11241c);             /* blocs illustrés */
-  --pan-trait: light-dark(#b6d3c5, #274236);
-  --pan-doux: light-dark(#41574c, #a9beb3);
+  --pan: light-dark(#ededed, #181818);             /* blocs illustrés */
+  --pan-trait: light-dark(#d0d0d0, #343434);
+  --pan-doux: light-dark(#4c4c4c, #bdbdbd);
   --erreur: light-dark(#a8231f, #ff9f98);
   --erreur-fond: light-dark(#fcecea, #3a1917);
   --attente: light-dark(#7d5100, #f5c768);
   --attente-fond: light-dark(#fdf2d9, #352709);
   /* Illustrations (templates/illustrations.html) */
-  --il-carte: light-dark(#fff, #1d2723);
-  --il-fond: light-dark(#c4e2d3, #193428);
-  --il-ombre: light-dark(#a9d2be, #0b1812);
-  --il-trait: light-dark(#cbd8d1, #3a4a42);
-  --il-coque: light-dark(#17211c, #050706);
-  --il-encre: light-dark(#131715, #edf2ef);
-  --il-doux: light-dark(#66756d, #9aaba2);
+  --il-carte: light-dark(#fff, #232323);
+  --il-fond: light-dark(#e0e0e0, #242424);
+  --il-ombre: light-dark(#cccccc, #101010);
+  --il-trait: light-dark(#d0d0d0, #444444);
+  --il-coque: light-dark(#1c1c1c, #050505);
+  --il-encre: light-dark(#141414, #f2f2f2);
+  --il-doux: light-dark(#6b6b6b, #a8a8a8);
   --rayon: 14px;
   --rayon-s: 10px;
 }
@@ -57,14 +57,14 @@ h1 { font-size: 30px; }
 h2 { font-size: 19px; }
 h3 { font-size: 16px; }
 p { margin: 0; }
-a { color: var(--vert); }
+a { color: var(--texte); text-underline-offset: 3px; }
 img { max-width: 100%; }
 small { font-size: 14px; }
 button, input, select { font: inherit; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .i { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.evitement { position: absolute; left: -999px; z-index: 50; padding: 10px 16px; background: #fff; }
+.evitement { position: absolute; left: -999px; z-index: 50; padding: 10px 16px; background: var(--surface); }
 .evitement:focus { left: 8px; top: 8px; }
 .lecteur { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
@@ -98,7 +98,7 @@ button, input, select { font: inherit; }
   transition: background .15s, color .15s;
 }
 .menu a:hover { color: var(--texte); background: var(--fond); }
-.menu a[aria-current] { color: var(--action-texte); background: var(--action); }
+.menu a[aria-current] { color: var(--texte); background: var(--fond); box-shadow: inset 3px 0 0 var(--action); }
 .compte { display: flex; align-items: center; gap: 10px; margin-top: auto; padding: 16px 8px 0; border-top: 1px solid var(--trait); }
 .compte strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
 .compte span { display: block; font-size: 13px; color: var(--texte-doux); }
@@ -261,12 +261,12 @@ select.champ {
 .saisie-montant select { border-left: 1px solid var(--trait) !important; border-radius: 0; }
 .sous-champ { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
 .sous-champ .aide { margin: 0; }
-.texte-bouton { padding: 4px 0; font-weight: 700; font-size: 14px; white-space: nowrap; color: var(--vert); background: none; border: 0; cursor: pointer; }
+.texte-bouton { padding: 4px 0; font-weight: 700; font-size: 14px; white-space: nowrap; color: var(--texte); text-decoration: underline; background: none; border: 0; cursor: pointer; }
 .texte-bouton:hover { text-decoration: underline; }
 .puces { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .puces button { min-height: 40px; padding: 0 14px; font-weight: 600; font-size: 14px; color: var(--texte); background: var(--fond); border: 1px solid var(--trait); border-radius: 99px; cursor: pointer; }
 .puces button:hover { border-color: var(--texte); }
-.recoit { margin: 4px 0 16px; font-size: 38px; font-weight: 700; letter-spacing: -.03em; line-height: 1.2; color: var(--vert); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.recoit { margin: 4px 0 16px; font-size: 38px; font-weight: 700; letter-spacing: -.03em; line-height: 1.2; color: var(--texte); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 /* Étapes du calcul : data-etat vide, encours, fait ou refus */
 .jauge { height: 6px; margin-bottom: 8px; overflow: hidden; background: var(--pan-trait); border-radius: 99px; }
 .jauge span { display: block; width: 0; height: 100%; background: var(--vert); border-radius: 99px; transition: width .3s ease-out; }
@@ -403,3 +403,9 @@ dialog .actions > * { flex: 1; }
   .recu > header { background: #fff; border-bottom: 1px solid #999; }
   .recu > header svg { display: none; }
 }
+
+/* Apparition progressive au défilement (classes posées par js/revele.js) */
+.a-reveler { opacity: 0; translate: 0 28px; transition: opacity .6s ease, translate .6s ease; }
+.a-reveler.est-visible { opacity: 1; translate: 0 0; }
+@media (prefers-reduced-motion: reduce) { .a-reveler { opacity: 1; translate: none; } }
+@media print { .a-reveler { opacity: 1; translate: none; } }
