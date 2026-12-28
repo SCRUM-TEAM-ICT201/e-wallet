@@ -42,7 +42,10 @@
         </div>
         <p class="note">Simulation pédagogique : aucun fonds réel.</p>
       </div>
-      <svg th:replace="~{illustrations :: telephones}"></svg>
+      <div class="photo">
+        <img th:src="@{/img/hero.jpg}" src="/img/hero.jpg" alt="Une main tenant un téléphone qui affiche un portefeuille numérique">
+        <span class="vignette deux-tel" th:with="entier=true"><svg th:replace="~{illustrations :: telephones}"></svg></span>
+      </div>
     </section>
 
     <section class="bande simulation" id="calcul">

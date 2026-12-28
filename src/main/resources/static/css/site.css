@@ -118,3 +118,10 @@ html { scroll-behavior: smooth; scroll-padding-top: 88px; }
 .acces > aside .photo .vignette svg { display: block; width: 100%; height: auto; max-height: none; transform: none; }
 @media (max-width: 900px) { .acces > aside .photo { margin-bottom: 0; } .photo img { height: 130px; } .photo .vignette { display: none; } }
 .photo .vignette.deux-tel { width: 52%; padding: 10px 10px 0; overflow: hidden; }
+
+/* Accueil : photo et téléphones fusionnés */
+.ouverture > .photo { position: relative; align-self: center; margin: 40px 0 72px; padding: 0; }
+.ouverture .photo img { height: auto; max-height: 520px; aspect-ratio: 5 / 4; }
+.ouverture > .photo .vignette svg { display: block; width: 100%; height: auto; }
+@media (max-width: 900px) { .ouverture .photo img { height: auto; max-height: 360px; } }
+@media (max-width: 760px) { .ouverture > .photo { margin: 0 0 56px; } .ouverture .photo .vignette { display: block; width: 46%; left: -8px; bottom: -40px; } }

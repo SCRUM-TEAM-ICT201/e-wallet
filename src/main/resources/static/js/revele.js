@@ -2,7 +2,7 @@
 document.addEventListener('DOMContentLoaded', function () {
   if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var blocs = document.querySelectorAll('.contenu .tete, .contenu .bandeau, .contenu .carte, .contenu .filtres, ' +
-    '.ouverture > div, .ouverture > svg, .bande > h2, .bande > .chapeau, .simulation > *, .etapes > *, .espaces article, .appel > *, .acces main');
+    '.ouverture > div, .ouverture > .photo, .bande > h2, .bande > .chapeau, .simulation > *, .etapes > *, .espaces article, .appel > *, .acces main');
   var vus = new IntersectionObserver(function (entrees) {
     var rang = 0;
     entrees.forEach(function (e) {
