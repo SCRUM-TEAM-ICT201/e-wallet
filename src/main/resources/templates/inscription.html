@@ -10,6 +10,7 @@
   <link rel="stylesheet" th:href="@{/css/app.css}">
   <link rel="stylesheet" th:href="@{/css/site.css}">
   <script th:src="@{/js/app.js}" defer></script>
+  <script th:src="@{/js/revele.js}" defer></script>
 </head>
 <body class="acces">
   <div>
@@ -49,9 +50,9 @@
   </div>
   <aside aria-hidden="true">
     <p><span class="si-client">Le coût exact, avant chaque envoi.</span><span class="si-marchand">Vos clients paient, vous suivez chaque vente.</span></p>
-    <div class="grand si-client" th:with="entier=true"><svg th:replace="~{illustrations :: telephones}"></svg></div>
-    <div class="compact si-client"><svg th:replace="~{illustrations :: transfert}"></svg></div>
-    <div class="si-marchand"><svg th:replace="~{illustrations :: marchand}"></svg></div>
+    <div class="photo"><img th:src="@{/img/hero.jpg}" src="/img/hero.jpg" alt="Une main tenant un téléphone qui affiche un portefeuille numérique">
+    <span class="vignette deux-tel si-client" th:with="entier=true"><svg th:replace="~{illustrations :: telephones}"></svg></span>
+    <span class="vignette si-marchand"><svg th:replace="~{illustrations :: marchand}"></svg></span></div>
   </aside>
 </body>
 </html>

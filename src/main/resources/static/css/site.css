@@ -30,7 +30,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 88px; }
 .simulateur { margin: 0; padding: clamp(20px, 3vw, 32px); box-shadow: 0 24px 60px -24px light-dark(rgba(12, 40, 28, .3), #000); }
 .simulateur .details { margin: 14px 0; }
 .simulateur .bouton { margin-top: 20px; }
-.resultat { display: flex; align-items: center; height: 68px; padding: 0 14px; font-size: 30px; font-weight: 700; letter-spacing: -.02em; color: var(--vert); overflow: hidden; }
+.resultat { display: flex; align-items: center; height: 68px; padding: 0 14px; font-size: 30px; font-weight: 700; letter-spacing: -.02em; color: var(--texte); overflow: hidden; }
 
 .etapes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-top: 44px; }
 .etapes svg { display: block; width: 100%; height: auto; background: var(--pan); border-radius: var(--rayon); }
@@ -45,10 +45,10 @@ html { scroll-behavior: smooth; scroll-padding-top: 88px; }
 .espaces p { max-width: 46ch; margin-top: 10px; color: var(--texte-doux); }
 .espaces article svg { display: block; width: 100%; height: 260px; background: var(--pan); border-radius: var(--rayon); }
 
-.appel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 32px; color: #fff; background: #0a7352; }
-.appel p { margin-top: 12px; color: #dff3ea; }
-.appel .bouton { min-height: 56px; padding: 0 30px; font-size: 16px; color: #0b3527; background: #fff; }
-.appel .bouton:hover { background: #dcefe5; }
+.appel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 32px; color: #fff; background: light-dark(#141414, #1d1d1d); }
+.appel p { margin-top: 12px; color: #d0d0d0; }
+.appel .bouton { min-height: 56px; padding: 0 30px; font-size: 16px; color: #141414; background: #fff; }
+.appel .bouton:hover { background: #e2e2e2; }
 .pied { display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: center; justify-content: space-between; padding: 28px max(5vw, 20px, calc((100vw - 1200px) / 2)); font-size: 14px; color: var(--texte-doux); }
 .pied .logo { color: var(--texte); }
 
@@ -107,3 +107,14 @@ html { scroll-behavior: smooth; scroll-padding-top: 88px; }
 }
 @media (max-height: 640px) and (min-width: 901px) { .acces > aside p { display: none; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+/* Photo à côté du formulaire d'inscription */
+.acces > aside .photo { max-width: 440px; }
+.photo img { display: block; width: 100%; max-height: 62vh; object-fit: cover; border-radius: var(--rayon); }
+@media (max-width: 900px) { .acces > aside .photo { width: min(42%, 200px); } .photo img { max-height: 130px; } }
+/* Photo et illustration fusionnées */
+.acces > aside .photo { position: relative; margin-bottom: 56px; }
+.photo img { height: 52vh; }
+.photo .vignette { position: absolute; left: -22px; bottom: -56px; width: 56%; padding: 10px; background: var(--surface); border: 1px solid var(--trait); border-radius: var(--rayon); box-shadow: 0 18px 40px -18px rgba(0,0,0,.55); animation: arrivee .7s .35s cubic-bezier(.2,.8,.2,1) both; }
+.acces > aside .photo .vignette svg { display: block; width: 100%; height: auto; max-height: none; transform: none; }
+@media (max-width: 900px) { .acces > aside .photo { margin-bottom: 0; } .photo img { height: 130px; } .photo .vignette { display: none; } }
+.photo .vignette.deux-tel { width: 52%; padding: 10px 10px 0; overflow: hidden; }
