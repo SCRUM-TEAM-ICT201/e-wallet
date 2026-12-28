@@ -27,7 +27,6 @@
     <section class="carte">
       <div class="carte-tete">
         <h2>Dernières opérations</h2>
-        <span th:replace="~{fragments :: exemple}"></span>
       </div>
       <div class="vide" th:if="${#lists.isEmpty(transactions)}"><strong>Aucune opération</strong>Votre premier envoi apparaîtra ici.</div>
       <th:block th:unless="${#lists.isEmpty(transactions)}"><ul th:replace="~{fragments :: operations(${transactions})}"></ul></th:block>

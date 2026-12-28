@@ -1,9 +1,13 @@
 package com.scrumteam.ewallet.web;
 
+import com.scrumteam.ewallet.Currency;
 import com.scrumteam.ewallet.Role;
 import com.scrumteam.ewallet.User;
 import com.scrumteam.ewallet.UserService;
+import com.scrumteam.ewallet.Wallet;
+import com.scrumteam.ewallet.WalletRepository;
 import com.scrumteam.ewallet.WalletService;
+import com.scrumteam.ewallet.service.transfer.TransferService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -17,7 +21,10 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.startsWith;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -27,10 +34,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
-/** Routes préparées pour l'intégration : affichage, droits d'accès et envois non raccordés. */
+/** Tests d'intégration des routes web connectées au backend et à la base de données. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
@@ -45,17 +53,32 @@ class FrontendRoutesTest {
     @Autowired
     private WalletService walletService;
 
+    @Autowired
+    private WalletRepository walletRepository;
+
+    @Autowired
+    private TransferService transferService;
+
+    private Long recuId;
+
     @BeforeEach
     void creerClient() {
-        userService.creerUtilisateur("Client Routes", "client-routes", "Test@2026", Role.CLIENT);
+        User client = userService.creerUtilisateur("Client Routes", "client-routes", "Test@2026", Role.CLIENT);
         userService.creerUtilisateur("Destinataire Routes", "destinataire-routes", "Test@2026", Role.CLIENT);
+
+        Wallet w = walletRepository.findByUserIdAndCurrency(client.getId(), Currency.XAF).orElseThrow();
+        w.setBalance(new BigDecimal("50000"));
+        walletRepository.save(w);
+
+        TransactionView tx = transferService.transferer(
+                "client-routes", "destinataire-routes", Currency.XAF, Currency.USD, new BigDecimal("1000"));
+        recuId = tx.id();
     }
 
     @ParameterizedTest
     @CsvSource({
             "CLIENT, /client/transfert, client/transfert",
             "CLIENT, /client/historique, client/historique",
-            "CLIENT, /client/recu/1, client/recu",
             "MERCHANT, /merchant/paiements, merchant/paiements",
             "ADMIN, /admin/taux, admin/taux",
             "ADMIN, /admin/rapports?periode=mois&date=2026-12-27, admin/rapports"
@@ -68,6 +91,13 @@ class FrontendRoutesTest {
         String autreRole = role.equals("ADMIN") ? "CLIENT" : "ADMIN";
         mvc.perform(get(url).with(user("client-routes").roles(autreRole)))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void leRecuAppartenantAuClientSAffiche() throws Exception {
+        mvc.perform(get("/client/recu/" + recuId).with(user("client-routes").roles("CLIENT")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("client/recu"));
     }
 
     @Test
@@ -89,25 +119,27 @@ class FrontendRoutesTest {
 
     @Test
     void unRecuInconnuRenvoie404() throws Exception {
-        mvc.perform(get("/client/recu/999").with(user("client-routes").roles("CLIENT")))
+        mvc.perform(get("/client/recu/999999").with(user("client-routes").roles("CLIENT")))
                 .andExpect(status().isNotFound());
     }
 
     @Test
-    void unEnvoiValideAfficheLeStatutEnvoyeSansToucherAuSolde() throws Exception {
+    void unEnvoiValideDebiteEtRedirigeVersLeRecu() throws Exception {
         User client = userService.rechercherParIdentifiant("client-routes").orElseThrow();
-        var avant = walletService.getSoldes(client.getId());
+        BigDecimal soldeAvant = walletService.getSolde(client.getId(), Currency.XAF);
 
         MvcResult envoi = mvc.perform(envoyer("destinataire-routes", "10000"))
-                .andExpect(redirectedUrl("/client/transfert"))
-                .andExpect(flash().attribute("envoye", true))
+                .andExpect(redirectedUrlPattern("/client/recu/*"))
                 .andReturn();
-        mvc.perform(get("/client/transfert").flashAttrs(envoi.getFlashMap())
-                        .with(user("client-routes").roles("CLIENT")))
-                .andExpect(content().string(containsString("Démonstration")))
-                .andExpect(content().string(containsString("data-envoye=\"true\"")));
 
-        assertEquals(avant, walletService.getSoldes(client.getId()));
+        String redirect = envoi.getResponse().getRedirectedUrl();
+        mvc.perform(get(redirect).with(user("client-routes").roles("CLIENT")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("client/recu"))
+                .andExpect(content().string(containsString("10 417")));
+
+        BigDecimal soldeApres = walletService.getSolde(client.getId(), Currency.XAF);
+        assertEquals(0, soldeAvant.subtract(new BigDecimal("10417")).compareTo(soldeApres));
     }
 
     @ParameterizedTest
@@ -155,10 +187,19 @@ class FrontendRoutesTest {
     }
 
     @Test
-    void leTauxNonRaccordeEstSignale() throws Exception {
+    void lAdminPeutEnregistrerUnNouveauTaux() throws Exception {
         mvc.perform(post("/admin/taux").with(csrf()).with(user("admin").roles("ADMIN"))
                         .param("deviseSource", "USD").param("deviseCible", "XAF")
-                        .param("taux", "600").param("dateEffet", "2026-12-27T08:00"))
+                        .param("taux", "610").param("dateEffet", "2026-12-27T08:00"))
+                .andExpect(redirectedUrl("/admin/taux"))
+                .andExpect(flash().attributeExists("success"));
+    }
+
+    @Test
+    void unTauxInvalideEstRejeteAvecErreur() throws Exception {
+        mvc.perform(post("/admin/taux").with(csrf()).with(user("admin").roles("ADMIN"))
+                        .param("deviseSource", "USD").param("deviseCible", "USD")
+                        .param("taux", "1").param("dateEffet", "2026-12-27T08:00"))
                 .andExpect(redirectedUrl("/admin/taux"))
                 .andExpect(flash().attributeExists("error"));
     }

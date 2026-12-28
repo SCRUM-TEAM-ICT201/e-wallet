@@ -5,7 +5,7 @@
 <head><title>Rapports · E-Wallet</title></head>
 <body>
 <main>
-  <div class="tete"><div><h1>Rapports</h1><p>Totaux par devise, sans addition entre devises.</p></div><span th:replace="~{fragments :: exemple}"></span></div>
+  <div class="tete"><div><h1>Rapports</h1><p>Totaux par devise, sans addition entre devises.</p></div></div>
   <div class="filtres">
     <nav class="onglets" aria-label="Période">
       <a th:href="@{/admin/rapports(periode='jour', date=${date})}" th:aria-current="${periode == 'jour'} ? 'page'">Journalier</a>

@@ -1,6 +1,7 @@
 package com.scrumteam.ewallet;
 
-import com.scrumteam.ewallet.web.TransferSettings;
+import com.scrumteam.ewallet.service.rate.ExchangeRateService;
+import com.scrumteam.ewallet.service.transfer.TransferService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -9,13 +10,21 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.math.BigDecimal;
+
 /** Pages publiques et inscription des clients et des marchands. */
 @Controller
 public class AuthController {
     private final UserService userService;
+    private final ExchangeRateService exchangeRateService;
+    private final TransferService transferService;
 
-    public AuthController(UserService userService) {
+    public AuthController(UserService userService,
+                          ExchangeRateService exchangeRateService,
+                          TransferService transferService) {
         this.userService = userService;
+        this.exchangeRateService = exchangeRateService;
+        this.transferService = transferService;
     }
 
     /** Page d'accueil publique ; un utilisateur connecté retrouve son espace. */
@@ -26,7 +35,11 @@ public class AuthController {
             case "MERCHANT" -> "redirect:/merchant/dashboard";
             case "ADMIN" -> "redirect:/admin/dashboard";
             default -> {
-                TransferSettings.addTo(model);
+                model.addAttribute("taux", exchangeRateService.getRatesInXaf());
+                model.addAttribute("pctFrais", new BigDecimal("2.5"));
+                model.addAttribute("fraisFixeXaf", new BigDecimal("100"));
+                model.addAttribute("pctTaxe", transferService.getTaxRatePercent());
+                model.addAttribute("pctCommission", transferService.getCommissionRatePercent());
                 yield "index";
             }
         };
