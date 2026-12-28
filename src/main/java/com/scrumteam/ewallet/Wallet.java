@@ -17,6 +17,10 @@ import java.math.BigDecimal;
 )
 public class Wallet {
 
+    // Solde maximal représentable par DECIMAL(19,2).
+    public static final BigDecimal MAX_BALANCE =
+            new BigDecimal("99999999999999999.99");
+
     // Identifiant unique généré par la base.
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -82,19 +86,38 @@ public class Wallet {
         return balance;
     }
 
+
     /**
-     * Modifie le solde après validation.
-     * @param balance Nouveau solde (zéro autorisé).
-     * @throws IllegalArgumentException si le solde est null ou négatif.
+     * Modifie le solde après vérification des contraintes financières.
      */
     public void setBalance(BigDecimal balance) {
-        // signum() retourne -1 pour une valeur négative, 0 pour zéro et 1 pour une valeur positive.
+
+        // Le solde doit être renseigné et non négatif.
         if (balance == null || balance.signum() < 0) {
             throw new IllegalArgumentException(
-                "Le solde ne peut pas être nul ou négatif"
+                    "Le solde ne peut pas être null ou négatif."
+            );
+        }
+
+        // Vérifier la capacité maximale de la base de données.
+        if (balance.compareTo(MAX_BALANCE) > 0) {
+            throw new IllegalArgumentException(
+                    "Le solde maximal autorisé serait dépassé."
+            );
+        }
+
+        // Respecter la précision de la devise.
+        if (currency != null
+                && balance.stripTrailingZeros().scale()
+                    > currency.getFractionDigits()) {
+
+            throw new IllegalArgumentException(
+                    "Le solde contient trop de décimales pour "
+                            + currency + "."
             );
         }
 
         this.balance = balance;
     }
+
 }

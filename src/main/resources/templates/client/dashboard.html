@@ -28,8 +28,99 @@
       <div class="carte-tete">
         <h2>Dernières opérations</h2>
       </div>
-      <div class="vide" th:if="${#lists.isEmpty(transactions)}"><strong>Aucune opération</strong>Votre premier envoi apparaîtra ici.</div>
-      <th:block th:unless="${#lists.isEmpty(transactions)}"><ul th:replace="~{fragments :: operations(${transactions})}"></ul></th:block>
+
+      <!-- Message lorsque le client n'a aucune opération -->
+      <div class="vide"
+          th:if="${#lists.isEmpty(operationsRecentes)}">
+
+          <strong>Aucune opération</strong>
+          Vos transactions et recharges apparaîtront ici.
+
+      </div>
+
+      <!-- Liste des dernières opérations financières -->
+      <ul class="operations"
+          th:unless="${#lists.isEmpty(operationsRecentes)}">
+
+          <li th:each="op : ${operationsRecentes}">
+
+              <a th:href="${op.recharge}
+                  ? @{/client/historique(recharge=true)}
+                  : @{/client/recu/{id}(id=${op.id})}">
+
+                  <!-- Icône de l'opération -->
+                  <span class="rond"
+                        th:classappend="${op.credit} ? 'entree'">
+
+                      <svg th:replace="~{fragments :: i(
+                          ${op.recharge ? 'recharge'
+                          : (op.credit ? 'entree'
+                          : (op.description == 'Paiement marchand'
+                          ? 'marchand' : 'sortie'))})}">
+                      </svg>
+
+                  </span>
+
+                  <!-- Description et date -->
+                  <span>
+
+                      <strong th:text="${op.titre}"></strong>
+
+                      <span class="discret">
+
+                          <th:block th:text="${op.description}">
+                          </th:block>,
+
+                          <span class="date"
+                                th:text="${#temporals.format(
+                                    op.date, 'dd/MM/yyyy HH:mm')}">
+                          </span>
+
+                      </span>
+
+                  </span>
+
+                  <!-- Montant de l'opération -->
+                  <span class="montants">
+
+                      <strong class="montant"
+                              th:classappend="${op.credit} ? 'plus'">
+
+                          <th:block th:text="${op.credit ? '+' : '−'}">
+                          </th:block>
+
+                          <span th:replace="~{fragments :: montant(
+                              ${op.montant}, ${op.devise})}">
+                          </span>
+
+                      </strong>
+
+                      <!-- Frais des opérations sortantes -->
+                      <span class="discret secondaire"
+                            th:if="${op.fraisEtTaxe != null}">
+
+                          dont frais et taxe
+
+                          <span th:replace="~{fragments :: montant(
+                              ${op.fraisEtTaxe}, ${op.devise})}">
+                          </span>
+
+                      </span>
+
+                      <!-- Taux des transferts reçus -->
+                      <span class="discret secondaire"
+                            th:if="${op.taux != null}"
+                            th:text="${op.taux}">
+                      </span>
+
+                  </span>
+
+              </a>
+
+          </li>
+
+      </ul>
+
       <p class="zone-action"><a class="lien" th:href="@{/client/historique}">Tout l'historique<svg th:replace="~{fragments :: i('suite')}"></svg></a></p>
     </section>
     <section class="carte">

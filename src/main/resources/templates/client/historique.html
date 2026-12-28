@@ -1,35 +1,190 @@
+
 <!DOCTYPE html>
-<!-- FR-09. Modèle : transactions (List<TransactionView>), type, du, au (filtres) -->
 <html lang="fr" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: layout(~{::title}, ~{::main})}">
-<head><title>Historique · E-Wallet</title></head>
+<head>
+    <title>Historique · E-Wallet</title>
+</head>
 <body>
 <main>
-  <div class="tete"><div><h1>Historique</h1><p>Ouvrez une opération pour voir son reçu.</p></div></div>
 
-  <div class="filtres">
-    <nav class="onglets" aria-label="Type d'opération">
-      <a th:href="@{/client/historique(du=${du}, au=${au})}" th:aria-current="${type == null} ? 'page'">Toutes</a>
-      <a th:href="@{/client/historique(type='TRANSFER', du=${du}, au=${au})}" th:aria-current="${type != null and type.name() == 'TRANSFER'} ? 'page'">Transferts</a>
-      <a th:href="@{/client/historique(type='MERCHANT_PAYMENT', du=${du}, au=${au})}" th:aria-current="${type != null and type.name() == 'MERCHANT_PAYMENT'} ? 'page'">Paiements marchands</a>
-    </nav>
-    <form th:action="@{/client/historique}" method="get">
-      <input type="hidden" name="type" th:if="${type}" th:value="${type}">
-      <div><label class="etiquette" for="du">Du</label><input class="champ" type="date" id="du" name="du" th:value="${du}"></div>
-      <div><label class="etiquette" for="au">Au</label><input class="champ" type="date" id="au" name="au" th:value="${au}"></div>
-      <button class="bouton-secondaire" type="submit">Appliquer</button>
-      <a class="lien" th:if="${du != null or au != null}" th:href="@{/client/historique(type=${type})}">Effacer</a>
-    </form>
-  </div>
-
-  <section class="carte">
-    <div class="vide" th:if="${#lists.isEmpty(transactions)}">
-      <strong>Aucune opération pour ces critères</strong>
-      <a class="bouton-secondaire" th:href="@{/client/historique}">Voir tout l'historique</a>
+    <div class="tete">
+        <div>
+            <h1>Historique</h1>
+            <p>Consultez vos transactions et vos demandes de recharge.</p>
+        </div>
     </div>
-    <p class="discret compte-lignes" role="status" th:unless="${#lists.isEmpty(transactions)}"><th:block th:text="${#lists.size(transactions)}">3</th:block> opération<th:block th:if="${#lists.size(transactions) > 1}">s</th:block></p>
-    <th:block th:unless="${#lists.isEmpty(transactions)}"><ul th:replace="~{fragments :: operations(${transactions})}"></ul></th:block>
-  </section>
+
+    <!-- Filtres des opérations -->
+    <div class="filtres">
+
+        <nav class="onglets" aria-label="Type d'opération">
+
+            <a th:href="@{/client/historique(du=${du}, au=${au})}"
+               th:aria-current="${type == null and !recharge} ? 'page'">
+                Toutes
+            </a>
+
+            <a th:href="@{/client/historique(type='TRANSFER', du=${du}, au=${au})}"
+               th:aria-current="${!recharge and type != null and type.name() == 'TRANSFER'} ? 'page'">
+                Transferts
+            </a>
+
+            <a th:href="@{/client/historique(type='MERCHANT_PAYMENT', du=${du}, au=${au})}"
+               th:aria-current="${!recharge and type != null and type.name() == 'MERCHANT_PAYMENT'} ? 'page'">
+                Paiements marchands
+            </a>
+
+            <a th:href="@{/client/historique(recharge=true, du=${du}, au=${au})}"
+               th:aria-current="${recharge} ? 'page'">
+                Recharges
+            </a>
+
+        </nav>
+
+        <!-- Filtres de dates -->
+        <form th:action="@{/client/historique}" method="get">
+
+            <input type="hidden" name="type"
+                   th:if="${type != null}" th:value="${type}">
+
+            <input type="hidden" name="recharge"
+                   th:if="${recharge}" value="true">
+
+            <div>
+                <label class="etiquette" for="du">Du</label>
+                <input class="champ" type="date"
+                       id="du" name="du" th:value="${du}">
+            </div>
+
+            <div>
+                <label class="etiquette" for="au">Au</label>
+                <input class="champ" type="date"
+                       id="au" name="au" th:value="${au}">
+            </div>
+
+            <button class="bouton-secondaire" type="submit">
+                Appliquer
+            </button>
+
+            <a class="lien"
+               th:if="${du != null or au != null}"
+               th:href="@{/client/historique(type=${type}, recharge=${recharge})}">
+                Effacer
+            </a>
+
+        </form>
+    </div>
+
+    <!-- Compteur global -->
+    <p class="discret compte-lignes" role="status">
+        <th:block th:text="${nombreOperations}">0</th:block>
+        opération<th:block th:if="${nombreOperations > 1}">s</th:block>
+    </p>
+
+    <!-- Historique des transactions -->
+    <section class="carte" th:if="${!recharge}">
+
+        <h2>Historique des transactions</h2>
+
+        <div class="vide" th:if="${#lists.isEmpty(transactions)}">
+            <strong>Aucune transaction pour ces critères</strong>
+            <a class="bouton-secondaire"
+               th:href="@{/client/historique}">
+                Voir tout l'historique
+            </a>
+        </div>
+
+        <th:block th:unless="${#lists.isEmpty(transactions)}">
+            <ul th:replace="~{fragments :: operations(${transactions})}">
+            </ul>
+        </th:block>
+
+    </section>
+
+    <!-- Historique des demandes de recharge -->
+    <section class="carte" id="historique-recharges"
+             th:if="${type == null}">
+
+        <h2>Historique des recharges</h2>
+
+        <div class="vide" th:if="${#lists.isEmpty(recharges)}">
+
+            <strong>Aucune demande de recharge pour ces critères</strong>
+
+            <a class="bouton-secondaire"
+               th:href="@{/client/recharges}">
+                Recharger un portefeuille
+            </a>
+
+        </div>
+
+        <div class="tableau-conteneur"
+             th:unless="${#lists.isEmpty(recharges)}">
+
+            <table class="tableau">
+
+                <thead>
+                    <tr>
+                        <th>Référence</th>
+                        <th>Date</th>
+                        <th>Montant</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="demande : ${recharges}">
+
+                        <td th:text="|REC-${demande.id}|">
+                            REC-1
+                        </td>
+
+                        <td class="date"
+                            th:text="${#temporals.format(
+                                demande.createdAt,
+                                'dd/MM/yyyy HH:mm')}">
+                        </td>
+
+                        <td>
+                            <strong>
+                                <span th:replace="~{fragments :: montant(
+                                    ${demande.amount},
+                                    ${demande.wallet.currency})}">
+                                </span>
+                            </strong>
+                        </td>
+
+                        <td th:switch="${demande.status.name()}">
+
+                            <span class="statut statut-attente"
+                                  th:case="'EN_ATTENTE'">
+                                En attente
+                            </span>
+
+                            <span class="statut statut-approuve"
+                                  th:case="'APPROUVEE'">
+                                Approuvée
+                            </span>
+
+                            <span class="statut statut-refuse"
+                                  th:case="'REFUSEE'">
+                                Refusée
+                            </span>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
 </main>
 </body>
 </html>

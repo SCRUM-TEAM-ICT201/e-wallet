@@ -35,12 +35,16 @@
   function etapes(m, c, src, dst) {
     var n = function (v, d) { return E.nombre(v, d); }, f = function (v) { return E.format(v, 0, 4); };
     var fixe = f(p.fixeXaf) + ' XAF' + (src === 'XAF' ? '' : ' ÷ ' + f(p.taux[src]));
-    var conversion = src === dst ? 'Même devise, sans conversion'
-      : n(m, src) + (src === 'XAF' ? '' : ' × ' + f(p.taux[src])) + (dst === 'XAF' ? '' : ' ÷ ' + f(p.taux[dst]));
+    var conversion = src === dst
+      ? 'Même devise, sans conversion'
+      : n(m, src) + ' × '
+        + E.format(E.tauxDirect(p, src, dst), 0, 10);
     var reste = soldes[src] - c.total;
     return [
       ['Saisi en ' + src, E.argent(m, src)],
-      [f(p.pctFrais) + ' % × ' + n(m, src) + ' + ' + fixe, E.argent(c.frais, src)],
+      [n(c.fraisProportionnels, src) + ' + '
+        + n(c.fraisFixes, src) + ' fixes',
+        E.argent(c.frais, src)],
       [f(p.pctTaxe) + ' % × ' + f(c.fraisExact), E.argent(c.taxe, src)],
       [n(m, src) + ' + ' + n(c.frais, src) + ' + ' + n(c.taxe, src), E.argent(c.total, src)],
       [conversion, E.argent(c.converti, dst)],
