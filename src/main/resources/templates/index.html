@@ -59,9 +59,19 @@
         </dl>
       </div>
 
-      <form class="carte simulateur" id="simulateur" th:action="@{/inscription}" method="get"
-          th:data-taux-usd="${taux['USD']?.toPlainString()}" th:data-taux-eur="${taux['EUR']?.toPlainString()}"
-          th:data-pct-frais="${pctFrais}" th:data-frais-fixe-xaf="${fraisFixeXaf}" th:data-pct-taxe="${pctTaxe}">
+      <form class="carte simulateur" id="simulateur"
+          th:action="@{/inscription}" method="get"
+          th:data-taux-usd="${taux['USD']?.toPlainString()}"
+          th:data-taux-eur="${taux['EUR']?.toPlainString()}"
+          th:data-xaf-usd="${tauxConversion['XAF_USD']?.toPlainString()}"
+          th:data-xaf-eur="${tauxConversion['XAF_EUR']?.toPlainString()}"
+          th:data-usd-xaf="${tauxConversion['USD_XAF']?.toPlainString()}"
+          th:data-usd-eur="${tauxConversion['USD_EUR']?.toPlainString()}"
+          th:data-eur-xaf="${tauxConversion['EUR_XAF']?.toPlainString()}"
+          th:data-eur-usd="${tauxConversion['EUR_USD']?.toPlainString()}"
+          th:data-pct-frais="${pctFrais}"
+          th:data-frais-fixe-xaf="${fraisFixeXaf}"
+          th:data-pct-taxe="${pctTaxe}">
         <label class="etiquette" for="s-montant">Vous envoyez</label>
         <div class="saisie-montant">
           <input class="champ" id="s-montant" type="text" inputmode="decimal" value="10000" autocomplete="off" aria-describedby="s-erreur">
