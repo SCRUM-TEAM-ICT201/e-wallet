@@ -17,9 +17,7 @@ public class RechargeService {
     private final WalletRepository walletRepository;
     private final UserRepository userRepository;
 
-    // Solde maximal accepté par la colonne DECIMAL(19,2).
-    private static final BigDecimal MAX_BALANCE =
-        new BigDecimal("99999999999999999.99");
+
 
     // Injection des repositories.
     public RechargeService(
@@ -52,20 +50,19 @@ public class RechargeService {
             );
         }
 
-        // Recherche du portefeuille du client.
+        // Récupération de l'identifiant du portefeuille.
+        Long walletId = walletRepository
+            .findWalletId(client.getId(), currency)
+            .orElseThrow(() -> new IllegalArgumentException(
+                "Portefeuille introuvable"
+            ));
+
+        // Chargement et verrouillage du portefeuille.
         Wallet wallet = walletRepository
-            .findByUserIdAndCurrency(client.getId(), currency)
+            .findByIdForUpdate(walletId)
             .orElseThrow(() -> new IllegalArgumentException(
                 "Portefeuille introuvable"
             ));
-
-        // Verrouillage pour éviter les demandes simultanées.
-        wallet = walletRepository
-            .findByIdForUpdate(wallet.getId())
-            .orElseThrow(() -> new IllegalArgumentException(
-                "Portefeuille introuvable"
-            ));
-
         // Vérification du montant et des décimales.
         RechargeRequest demande =
             new RechargeRequest(wallet, amount);
@@ -127,7 +124,7 @@ public class RechargeService {
             wallet.getBalance().add(demande.getAmount());
 
         // Protection contre le dépassement de capacité.
-        if (nouveauSolde.compareTo(MAX_BALANCE) > 0) {
+        if (nouveauSolde.compareTo(Wallet.MAX_BALANCE) > 0) {
             throw new IllegalStateException(
                 "Le solde maximal autorisé serait dépassé"
             );

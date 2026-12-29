@@ -57,6 +57,17 @@ public class TransferService {
         this.fraisCalculator = new FraisCalculator();
         this.taxeCalculator = new TaxeCalculator(taxRate);
         this.conversionService = new CurrencyConversionService();
+        // La commission doit être comprise entre 0 % et 100 %.
+        if (merchantCommissionRate == null
+                || merchantCommissionRate.signum() < 0
+                || merchantCommissionRate.compareTo(BigDecimal.ONE) > 0) {
+
+            throw new IllegalArgumentException(
+                    "Le taux de commission marchande doit être compris "
+                            + "entre 0 et 1."
+            );
+        }
+
         this.merchantCommissionRate = merchantCommissionRate;
     }
 
@@ -72,8 +83,29 @@ public class TransferService {
         Objects.requireNonNull(deviseSource, "La devise source est obligatoire.");
         Objects.requireNonNull(deviseCible, "La devise cible est obligatoire.");
 
-        if (montantSource == null || montantSource.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException("Saisissez un montant supérieur à zéro.");
+        // Vérifier que le montant est renseigné et strictement positif.
+        if (montantSource == null || montantSource.signum() <= 0) {
+            throw new IllegalArgumentException(
+                    "Saisissez un montant supérieur à zéro."
+            );
+        }
+
+        // Refuser les montants dépassant la capacité maximale.
+        if (montantSource.compareTo(Wallet.MAX_BALANCE) > 0) {
+            throw new IllegalArgumentException(
+                    "Le montant dépasse la limite autorisée."
+            );
+        }
+        // Vérifier la précision du montant saisi selon la devise.
+        if (montantSource.stripTrailingZeros().scale()
+                > deviseSource.getFractionDigits()) {
+
+            throw new IllegalArgumentException(
+                    deviseSource == Currency.XAF
+                            ? "Le montant en XAF ne doit pas contenir de décimales."
+                            : "Le montant en " + deviseSource
+                            + " ne doit pas dépasser deux décimales."
+            );
         }
 
         User expediteur = userRepository.findByEmailOrUsername(expediteurIdentifiant)
@@ -105,7 +137,8 @@ public class TransferService {
         Frais frais = fraisCalculator.calculerFrais(montantArrondi, deviseSource, tauxXafParUniteSource);
         BigDecimal percentageFee = MoneyUtils.arrondir(frais.proportionnels(), deviseSource);
         BigDecimal fixedFee = MoneyUtils.arrondir(frais.fixes(), deviseSource);
-        BigDecimal totalFee = MoneyUtils.arrondir(frais.total(), deviseSource);
+        // Le total doit correspondre à la somme des frais facturés.
+        BigDecimal totalFee = percentageFee.add(fixedFee);
 
         BigDecimal taxRatePercent = taxeCalculator.getTauxTaxe().multiply(CENT).stripTrailingZeros();
         BigDecimal taxAmount = taxeCalculator.calculerTaxe(totalFee, deviseSource);
@@ -120,14 +153,31 @@ public class TransferService {
             BigDecimal directRate = exchangeRateService.getTaux(deviseSource, deviseCible);
             targetAmountRaw = conversionService.convertirAvecTauxDirect(
                     montantArrondi, deviseSource, deviseCible, directRate);
-            if (deviseSource == Currency.XAF || deviseCible == Currency.XAF) {
-                Currency etrangere = deviseSource == Currency.XAF ? deviseCible : deviseSource;
-                exchangeRateUsed = exchangeRateService.getTaux(etrangere, Currency.XAF);
+            // Enregistrer le taux réellement utilisé pour la conversion.
+            if (deviseSource == Currency.XAF) {
+
+                // Conserver la convention : 1 devise étrangère = n XAF.
+                exchangeRateUsed = BigDecimal.ONE.divide(
+                        directRate,
+                        MoneyUtils.CALCULATION_SCALE,
+                        MoneyUtils.ROUNDING_MODE
+                );
+
             } else {
+
+                // Le taux direct correspond déjà à la convention du reçu.
                 exchangeRateUsed = directRate;
             }
         }
         BigDecimal targetAmount = MoneyUtils.arrondir(targetAmountRaw, deviseCible);
+
+        // Refuser une conversion donnant un montant nul.
+        if (targetAmount.signum() <= 0) {
+            throw new IllegalArgumentException(
+                    "Le montant est trop faible pour être converti en "
+                            + deviseCible + ". Augmentez le montant à envoyer."
+            );
+        }
 
         BigDecimal commissionRatePercent = null;
         BigDecimal commissionAmount = null;
@@ -137,20 +187,54 @@ public class TransferService {
             commissionAmount = MoneyUtils.arrondir(targetAmount.multiply(merchantCommissionRate), deviseCible);
             receiverCredit = MoneyUtils.arrondir(targetAmount.subtract(commissionAmount), deviseCible);
         }
+        // Garantir un crédit strictement positif au destinataire.
+        if (receiverCredit.signum() <= 0) {
+            throw new IllegalArgumentException(
+                    "Le montant crédité au destinataire doit être supérieur à zéro."
+            );
+        }
 
-        Wallet sourceWalletRef = walletRepository.findByUserIdAndCurrency(expediteur.getId(), deviseSource)
-                .orElseThrow(() -> new IllegalArgumentException("Portefeuille source introuvable."));
-        Wallet targetWalletRef = walletRepository.findByUserIdAndCurrency(destinataire.getId(), deviseCible)
-                .orElseThrow(() -> new IllegalArgumentException("Portefeuille destinataire introuvable."));
+        // Vérifier la capacité des colonnes monétaires.
+        if (montantArrondi.compareTo(Wallet.MAX_BALANCE) > 0
+                || targetAmount.compareTo(Wallet.MAX_BALANCE) > 0
+                || senderDebit.compareTo(Wallet.MAX_BALANCE) > 0
+                || receiverCredit.compareTo(Wallet.MAX_BALANCE) > 0) {
 
-        // Verrouillage dans un ordre déterministe pour éviter les interblocages
+            throw new IllegalArgumentException(
+                    "Le montant de la transaction dépasse la limite autorisée."
+            );
+        }
+
+
+        // Récupérer uniquement les identifiants des portefeuilles.
+        Long sourceWalletId = walletRepository
+                .findWalletId(expediteur.getId(), deviseSource)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Portefeuille source introuvable."
+                ));
+
+        Long targetWalletId = walletRepository
+                .findWalletId(destinataire.getId(), deviseCible)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Portefeuille destinataire introuvable."
+                ));
+
+        // Verrouiller les portefeuilles dans un ordre déterministe.
         Wallet firstLock = walletRepository.findByIdForUpdate(
-                Math.min(sourceWalletRef.getId(), targetWalletRef.getId())).orElseThrow();
-        Wallet secondLock = walletRepository.findByIdForUpdate(
-                Math.max(sourceWalletRef.getId(), targetWalletRef.getId())).orElseThrow();
+                Math.min(sourceWalletId, targetWalletId))
+                .orElseThrow();
 
-        Wallet sourceWallet = firstLock.getId().equals(sourceWalletRef.getId()) ? firstLock : secondLock;
-        Wallet targetWallet = firstLock.getId().equals(targetWalletRef.getId()) ? firstLock : secondLock;
+        Wallet secondLock = walletRepository.findByIdForUpdate(
+                Math.max(sourceWalletId, targetWalletId))
+                .orElseThrow();
+
+        // Identifier les portefeuilles après verrouillage.
+        Wallet sourceWallet = firstLock.getId().equals(sourceWalletId)
+                ? firstLock : secondLock;
+
+        Wallet targetWallet = firstLock.getId().equals(targetWalletId)
+                ? firstLock : secondLock;
+
 
         if (sourceWallet.getBalance().compareTo(senderDebit) < 0) {
             throw new IllegalArgumentException(
@@ -159,9 +243,24 @@ public class TransferService {
                             + senderDebit.toPlainString() + " " + deviseSource + " requis).");
         }
 
-        sourceWallet.setBalance(sourceWallet.getBalance().subtract(senderDebit));
-        targetWallet.setBalance(targetWallet.getBalance().add(receiverCredit));
+        // Calculer les nouveaux soldes.
+        BigDecimal nouveauSoldeSource =
+                sourceWallet.getBalance().subtract(senderDebit);
 
+        BigDecimal nouveauSoldeCible =
+                targetWallet.getBalance().add(receiverCredit);
+
+        // Vérifier le solde maximal du destinataire.
+        if (nouveauSoldeCible.compareTo(Wallet.MAX_BALANCE) > 0) {
+            throw new IllegalArgumentException(
+                    "Le portefeuille du destinataire dépasserait "
+                            + "le solde maximal autorisé."
+            );
+        }
+
+        // Appliquer le débit et le crédit.
+        sourceWallet.setBalance(nouveauSoldeSource);
+        targetWallet.setBalance(nouveauSoldeCible);
         Transaction saved = transactionRepository.save(new Transaction(
                 expediteur,
                 destinataire,

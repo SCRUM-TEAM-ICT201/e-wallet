@@ -7,6 +7,7 @@ import java.math.BigDecimal;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 class RechargeServiceTest {
@@ -75,9 +76,10 @@ class RechargeServiceTest {
         when(userRepository.findByEmailOrUsername("admin"))
             .thenReturn(Optional.of(admin));
 
-        when(walletRepository.findByUserIdAndCurrency(
+        // Simulation de la recherche de l'identifiant du portefeuille.
+        when(walletRepository.findWalletId(
                 1L, Currency.XAF))
-            .thenReturn(Optional.of(wallet));
+            .thenReturn(Optional.of(1L));
 
         when(walletRepository.findByIdForUpdate(1L))
             .thenReturn(Optional.of(wallet));

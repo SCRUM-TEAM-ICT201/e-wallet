@@ -49,4 +49,19 @@ public interface WalletRepository extends JpaRepository<Wallet, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT w FROM Wallet w WHERE w.id = :id")
     Optional<Wallet> findByIdForUpdate(@Param("id") Long id);
+
+
+    /**
+     * Récupère uniquement l'identifiant d'un portefeuille,
+     * sans charger son solde dans le contexte JPA.
+     */
+    @Query("""
+        SELECT w.id FROM Wallet w
+        WHERE w.user.id = :userId
+        AND w.currency = :currency
+        """)
+    Optional<Long> findWalletId(
+            @Param("userId") Long userId,
+            @Param("currency") Currency currency
+    );
 }

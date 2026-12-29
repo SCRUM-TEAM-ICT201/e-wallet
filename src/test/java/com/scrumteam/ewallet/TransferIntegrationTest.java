@@ -131,4 +131,147 @@ class TransferIntegrationTest {
         assertEquals(new BigDecimal("67"), ligneXaf.taxes());
         assertEquals(new BigDecimal("0.17"), ligneUsd.commissions());
     }
+
+    @Test
+    void transfertXafAvecDecimales_refuse() {
+
+        assertThrows(IllegalArgumentException.class, () ->
+            transferService.transferer(
+                "exp-test",
+                "ben-test",
+                Currency.XAF,
+                Currency.XAF,
+                new BigDecimal("100.50")
+            )
+        );
+
+        assertEquals(0, new BigDecimal("20000").compareTo(
+            walletService.getSolde(expediteur.getId(), Currency.XAF)
+        ));
+
+        assertEquals(0, BigDecimal.ZERO.compareTo(
+            walletService.getSolde(beneficiaire.getId(), Currency.XAF)
+        ));
+    }
+
+    @Test
+    void transfertUsdAvecTroisDecimales_refuse() {
+
+        Wallet wallet = walletRepository
+            .findByUserIdAndCurrency(expediteur.getId(), Currency.USD)
+            .orElseThrow();
+
+        wallet.setBalance(new BigDecimal("100"));
+        walletRepository.save(wallet);
+
+        assertThrows(IllegalArgumentException.class, () ->
+            transferService.transferer(
+                "exp-test",
+                "ben-test",
+                Currency.USD,
+                Currency.USD,
+                new BigDecimal("10.125")
+            )
+        );
+
+        assertEquals(0, new BigDecimal("100").compareTo(
+            walletService.getSolde(expediteur.getId(), Currency.USD)
+        ));
+    }
+
+    @Test
+    void conversionNulle_refuseSansModifierLesSoldes() {
+
+        assertThrows(IllegalArgumentException.class, () ->
+            transferService.transferer(
+                "exp-test",
+                "ben-test",
+                Currency.XAF,
+                Currency.USD,
+                BigDecimal.ONE
+            )
+        );
+
+        assertEquals(0, new BigDecimal("20000").compareTo(
+            walletService.getSolde(expediteur.getId(), Currency.XAF)
+        ));
+
+        assertEquals(0, BigDecimal.ZERO.compareTo(
+            walletService.getSolde(beneficiaire.getId(), Currency.USD)
+        ));
+
+        assertTrue(
+            transferService.getHistorique(
+                expediteur.getId(), null, null, null
+            ).isEmpty()
+        );
+    }
+
+    @Test
+    void montantsInvalides_refuses() {
+
+        BigDecimal[] montants = {
+            null,
+            BigDecimal.ZERO,
+            new BigDecimal("-1000")
+        };
+
+        for (BigDecimal montant : montants) {
+
+            assertThrows(IllegalArgumentException.class, () ->
+                transferService.transferer(
+                    "exp-test",
+                    "ben-test",
+                    Currency.XAF,
+                    Currency.XAF,
+                    montant
+                )
+            );
+        }
+
+        assertEquals(0, new BigDecimal("20000").compareTo(
+            walletService.getSolde(expediteur.getId(), Currency.XAF)
+        ));
+    }
+
+    @Test
+    void depassementSoldeMaximal_refuseSansDebit() {
+
+        Wallet wallet = walletRepository
+            .findByUserIdAndCurrency(beneficiaire.getId(), Currency.XAF)
+            .orElseThrow();
+
+        BigDecimal soldeInitial =
+            new BigDecimal("99999999999999999");
+
+        wallet.setBalance(soldeInitial);
+        walletRepository.save(wallet);
+
+        assertThrows(IllegalArgumentException.class, () ->
+            transferService.transferer(
+                "exp-test",
+                "ben-test",
+                Currency.XAF,
+                Currency.XAF,
+                new BigDecimal("1000")
+            )
+        );
+
+        // L'expéditeur ne doit subir aucun débit.
+        assertEquals(0, new BigDecimal("20000").compareTo(
+            walletService.getSolde(expediteur.getId(), Currency.XAF)
+        ));
+
+        // Le bénéficiaire doit conserver son ancien solde.
+        assertEquals(0, soldeInitial.compareTo(
+            walletService.getSolde(beneficiaire.getId(), Currency.XAF)
+        ));
+
+        // Aucune transaction ne doit être enregistrée.
+        assertTrue(
+            transferService.getHistorique(
+                expediteur.getId(), null, null, null
+            ).isEmpty()
+        );
+    }
 }

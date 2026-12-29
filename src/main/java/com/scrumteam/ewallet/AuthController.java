@@ -36,6 +36,8 @@ public class AuthController {
             case "ADMIN" -> "redirect:/admin/dashboard";
             default -> {
                 model.addAttribute("taux", exchangeRateService.getRatesInXaf());
+                model.addAttribute("tauxConversion",
+                        exchangeRateService.getTauxConversion());
                 model.addAttribute("pctFrais", new BigDecimal("2.5"));
                 model.addAttribute("fraisFixeXaf", new BigDecimal("100"));
                 model.addAttribute("pctTaxe", transferService.getTaxRatePercent());

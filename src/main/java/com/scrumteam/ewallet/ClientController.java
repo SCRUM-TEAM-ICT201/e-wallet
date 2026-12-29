@@ -23,6 +23,10 @@ import java.security.Principal;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import com.scrumteam.ewallet.web.OperationView;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
 /** Espace web du client connecté. */
 @Controller
@@ -33,15 +37,19 @@ public class ClientController {
     private final WalletService walletService;
     private final ExchangeRateService exchangeRateService;
     private final TransferService transferService;
+    private final RechargeService rechargeService;
 
     public ClientController(UserService userService,
                             WalletService walletService,
                             ExchangeRateService exchangeRateService,
-                            TransferService transferService) {
+                            TransferService transferService,
+                            RechargeService rechargeService) {
+
         this.userService = userService;
         this.walletService = walletService;
         this.exchangeRateService = exchangeRateService;
         this.transferService = transferService;
+        this.rechargeService = rechargeService;
     }
 
     /** Tableau de bord client. */
@@ -50,7 +58,36 @@ public class ClientController {
 
         User user = getUtilisateurConnecte(principal);
 
-        model.addAttribute("nomComplet", user.getFullName());
+        // Récupérer les dernières transactions du client.
+        var transactions = transferService.getRecentes(user.getId(), 5);
+
+        // Conserver l'attribut existant pour la compatibilité.
+        model.addAttribute("transactions", transactions);
+
+        // Liste commune des opérations financières.
+        List<OperationView> operations = new ArrayList<>();
+
+        // Ajouter les transferts et les paiements.
+        transactions.stream()
+                .map(OperationView::depuisTransaction)
+                .forEach(operations::add);
+
+        // Ajouter uniquement les recharges approuvées.
+        rechargeService.consulterMesDemandes(principal.getName())
+                .stream()
+                .filter(r -> r.getStatus().name().equals("APPROUVEE"))
+                .filter(r -> r.getProcessedAt() != null)
+                .map(OperationView::depuisRecharge)
+                .forEach(operations::add);
+
+        // Trier les opérations et conserver les cinq plus récentes.
+        var operationsRecentes = operations.stream()
+                .sorted(Comparator.comparing(OperationView::date).reversed())
+                .limit(5)
+                .toList();
+
+        model.addAttribute("operationsRecentes", operationsRecentes);
+
         Map<Currency, BigDecimal> soldes = walletService.getSoldes(user.getId());
         Map<String, BigDecimal> taux = exchangeRateService.getRatesInXaf();
         BigDecimal total = soldes.entrySet().stream()
@@ -135,6 +172,11 @@ public class ClientController {
 
         model.addAttribute("soldes", soldes);
         model.addAttribute("taux", exchangeRateService.getRatesInXaf());
+
+        // Taux réellement appliqués pour chaque conversion.
+        model.addAttribute("tauxConversion",
+                exchangeRateService.getTauxConversion());
+
         model.addAttribute("pctFrais", new BigDecimal("2.5"));
         model.addAttribute("fraisFixeXaf", new BigDecimal("100"));
         model.addAttribute("pctTaxe", transferService.getTaxRatePercent());
@@ -142,10 +184,15 @@ public class ClientController {
         model.addAttribute("destinatairesRecents", transferService.getDestinatairesRecents(user.getId()));
     }
 
-    /** Historique du client connecté (FR-09), filtrable par type et par période. */
+
+    /**
+     * Historique des transactions et des demandes de recharge
+     * appartenant au client connecté.
+     */
     @GetMapping("/historique")
     public String afficherHistorique(
             @RequestParam(required = false) TransactionType type,
+            @RequestParam(defaultValue = "false") boolean recharge,
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate du,
             @RequestParam(required = false)
@@ -154,12 +201,45 @@ public class ClientController {
             Model model) {
 
         User user = getUtilisateurConnecte(principal);
-        model.addAttribute("transactions", transferService.getHistorique(user.getId(), type, du, au));
+
+        // Le filtre recharge est prioritaire.
+        if (recharge) {
+            type = null;
+        }
+
+        // Récupérer les transactions sauf en mode recharge.
+        var transactions = recharge
+                ? java.util.List.<TransactionView>of()
+                : transferService.getHistorique(user.getId(), type, du, au);
+
+        // Récupérer les recharges uniquement dans les onglets concernés.
+        var recharges = type == null
+                ? rechargeService
+                    .consulterMesDemandes(principal.getName())
+                    .stream()
+                    .filter(demande -> du == null
+                        || !demande.getCreatedAt().toLocalDate().isBefore(du))
+                    .filter(demande -> au == null
+                        || !demande.getCreatedAt().toLocalDate().isAfter(au))
+                    .toList()
+                : java.util.List.<RechargeRequest>of();
+
+        model.addAttribute("transactions", transactions);
+        model.addAttribute("recharges", recharges);
+
+        // Nombre total d'opérations affichées.
+        model.addAttribute("nombreOperations",
+                transactions.size() + recharges.size());
+
+        // Conserver les filtres sélectionnés.
         model.addAttribute("type", type);
+        model.addAttribute("recharge", recharge);
         model.addAttribute("du", du);
         model.addAttribute("au", au);
+
         return "client/historique";
     }
+
 
     /** Reçu d'une transaction (FR-09). */
     @GetMapping({"/recu/{id}", "/historique/{id}"})

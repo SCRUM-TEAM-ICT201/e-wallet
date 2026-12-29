@@ -85,6 +85,27 @@ public class ExchangeRateService {
         return taux;
     }
 
+    /**
+     * Retourne les taux de conversion réellement utilisés
+     * par le backend pour chaque paire de devises.
+     */
+    @Transactional(readOnly = true)
+    public Map<String, BigDecimal> getTauxConversion() {
+
+        Map<String, BigDecimal> taux = new LinkedHashMap<>();
+
+        for (Currency source : Currency.values()) {
+            for (Currency cible : Currency.values()) {
+
+                String cle = source.name() + "_" + cible.name();
+
+                taux.put(cle, getTaux(source, cible));
+            }
+        }
+
+        return taux;
+    }
+
     @Transactional
     public ExchangeRate modifierTaux(Currency source, Currency cible,
                                      BigDecimal nouveauTaux, String updatedBy) {
@@ -123,13 +144,15 @@ public class ExchangeRateService {
                 .toList();
     }
 
-    private Optional<BigDecimal> findActiveRate(Currency source, Currency cible) {
+    // Recherche uniquement les taux dont la date d'effet est atteinte.
+    private Optional<BigDecimal> findActiveRate(
+            Currency source, Currency cible) {
+
         LocalDateTime now = LocalDateTime.now();
+
         return repository
                 .findFirstByFromCurrencyAndToCurrencyAndEffectiveAtLessThanEqualOrderByEffectiveAtDescIdDesc(
                         source, cible, now)
-                .or(() -> repository.findFirstByFromCurrencyAndToCurrencyOrderByEffectiveAtDescIdDesc(
-                        source, cible))
                 .map(ExchangeRate::getRate);
     }
 

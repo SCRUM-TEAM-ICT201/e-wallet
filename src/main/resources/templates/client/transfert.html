@@ -29,6 +29,12 @@
     </section>
     <form class="carte" id="form-transfert" th:hidden="${envoye}" th:data-envoye="${envoye}" th:action="@{/client/transfert}" method="post" novalidate
           th:data-taux-usd="${taux['USD']?.toPlainString()}" th:data-taux-eur="${taux['EUR']?.toPlainString()}"
+          th:data-xaf-usd="${tauxConversion['XAF_USD']?.toPlainString()}"
+          th:data-xaf-eur="${tauxConversion['XAF_EUR']?.toPlainString()}"
+          th:data-usd-xaf="${tauxConversion['USD_XAF']?.toPlainString()}"
+          th:data-usd-eur="${tauxConversion['USD_EUR']?.toPlainString()}"
+          th:data-eur-xaf="${tauxConversion['EUR_XAF']?.toPlainString()}"
+          th:data-eur-usd="${tauxConversion['EUR_USD']?.toPlainString()}"
           th:data-solde-xaf="${soldes['XAF']?.toPlainString()}" th:data-solde-usd="${soldes['USD']?.toPlainString()}" th:data-solde-eur="${soldes['EUR']?.toPlainString()}"
           th:data-pct-frais="${pctFrais}" th:data-frais-fixe-xaf="${fraisFixeXaf}" th:data-pct-taxe="${pctTaxe}">
 
