@@ -1,3 +1,4 @@
+
 package com.scrumteam.ewallet;
 
 import com.scrumteam.ewallet.exception.InvalidRateException;
@@ -6,24 +7,25 @@ import com.scrumteam.ewallet.service.rate.ExchangeRateService;
 import com.scrumteam.ewallet.service.transfer.TransferService;
 import com.scrumteam.ewallet.web.TransactionView;
 import com.scrumteam.ewallet.web.TransactionView.TransactionType;
+import com.scrumteam.ewallet.web.OperationView;
+
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.util.WebUtils;
+
+import jakarta.servlet.http.HttpSession;
 
 import java.math.BigDecimal;
 import java.security.Principal;
 import java.time.LocalDate;
+import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import com.scrumteam.ewallet.web.OperationView;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -39,11 +41,12 @@ public class ClientController {
     private final TransferService transferService;
     private final RechargeService rechargeService;
 
-    public ClientController(UserService userService,
-                            WalletService walletService,
-                            ExchangeRateService exchangeRateService,
-                            TransferService transferService,
-                            RechargeService rechargeService) {
+    public ClientController(
+            UserService userService,
+            WalletService walletService,
+            ExchangeRateService exchangeRateService,
+            TransferService transferService,
+            RechargeService rechargeService) {
 
         this.userService = userService;
         this.walletService = walletService;
@@ -58,16 +61,14 @@ public class ClientController {
 
         User user = getUtilisateurConnecte(principal);
 
-        // Récupérer les dernières transactions du client.
-        var transactions = transferService.getRecentes(user.getId(), 5);
+        var transactions = transferService.getRecentes(
+                user.getId(), 5);
 
-        // Conserver l'attribut existant pour la compatibilité.
         model.addAttribute("transactions", transactions);
 
         // Liste commune des opérations financières.
         List<OperationView> operations = new ArrayList<>();
 
-        // Ajouter les transferts et les paiements.
         transactions.stream()
                 .map(OperationView::depuisTransaction)
                 .forEach(operations::add);
@@ -80,38 +81,146 @@ public class ClientController {
                 .map(OperationView::depuisRecharge)
                 .forEach(operations::add);
 
-        // Trier les opérations et conserver les cinq plus récentes.
+        // Trier les opérations par date.
         var operationsRecentes = operations.stream()
-                .sorted(Comparator.comparing(OperationView::date).reversed())
+                .sorted(Comparator.comparing(
+                        OperationView::date).reversed())
                 .limit(5)
                 .toList();
 
-        model.addAttribute("operationsRecentes", operationsRecentes);
+        model.addAttribute(
+                "operationsRecentes", operationsRecentes);
 
-        Map<Currency, BigDecimal> soldes = walletService.getSoldes(user.getId());
-        Map<String, BigDecimal> taux = exchangeRateService.getRatesInXaf();
+        Map<Currency, BigDecimal> soldes =
+                walletService.getSoldes(user.getId());
+
+        Map<String, BigDecimal> taux =
+                exchangeRateService.getRatesInXaf();
+
         BigDecimal total = soldes.entrySet().stream()
                 .map(s -> s.getValue().multiply(
-                        taux.getOrDefault(s.getKey().name(), BigDecimal.ONE)))
+                        taux.getOrDefault(
+                                s.getKey().name(),
+                                BigDecimal.ONE)))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         model.addAttribute("soldes", soldes);
-        model.addAttribute("totalXaf", MoneyUtils.arrondir(total, Currency.XAF));
+        model.addAttribute("totalXaf",
+                MoneyUtils.arrondir(total, Currency.XAF));
         model.addAttribute("xaf", Currency.XAF);
         model.addAttribute("taux", taux);
-        model.addAttribute("transactions", transferService.getRecentes(user.getId(), 5));
 
         return "client/dashboard";
     }
 
-    /** Formulaire de transfert (FR-03). */
+    /**
+     * Confirmation temporaire du bénéficiaire.
+     * Conservée uniquement dans la session serveur.
+     */
+    private record ConfirmationDestinataire(
+            Long expediteurId,
+            Long destinataireId,
+            String identifiant,
+            Instant expiration
+    ) {}
+
+    /** Formulaire de transfert. */
     @GetMapping("/transfert")
-    public String afficherTransfert(Principal principal, Model model) {
+    public String afficherTransfert(
+            Principal principal, Model model) {
+
         preparerTransfert(principal, model);
+
         return "client/transfert";
     }
 
-    /** Exécution d'un transfert réel et redirection vers le reçu (FR-03 à FR-08). */
+    /**
+     * Vérification du bénéficiaire avant confirmation.
+     */
+    @GetMapping("/api/destinataire")
+    @ResponseBody
+    public ResponseEntity<?> verifierDestinataire(
+            @RequestParam String identifiant,
+            Principal principal,
+            HttpSession session) {
+
+        synchronized (WebUtils.getSessionMutex(session)) {
+
+            // Invalider la confirmation précédente.
+            session.removeAttribute("destinataireVerifie");
+
+            Instant maintenant = Instant.now();
+
+            Instant debut = (Instant)
+                    session.getAttribute("verificationDebut");
+
+            Integer nombre = (Integer)
+                    session.getAttribute("verificationNombre");
+
+            // Limiter les recherches à 20 par minute.
+            if (debut == null
+                    || !maintenant.isBefore(debut.plusSeconds(60))) {
+
+                session.setAttribute(
+                        "verificationDebut", maintenant);
+
+                nombre = 0;
+            }
+
+            if (nombre != null && nombre >= 20) {
+
+                return ResponseEntity.status(429)
+                        .header("Cache-Control", "no-store")
+                        .body(Map.of(
+                                "erreur",
+                                "Trop de recherches. Réessayez dans une minute."
+                        ));
+            }
+
+            session.setAttribute(
+                    "verificationNombre",
+                    nombre == null ? 1 : nombre + 1
+            );
+
+            try {
+
+                var destinataire =
+                        transferService.verifierDestinataire(
+                                principal.getName(),
+                                identifiant
+                        );
+
+                // Confirmation valable pendant cinq minutes.
+                session.setAttribute(
+                        "destinataireVerifie",
+                        new ConfirmationDestinataire(
+                                getUtilisateurConnecte(principal).getId(),
+                                destinataire.id(),
+                                destinataire.identifiant(),
+                                Instant.now().plusSeconds(300)
+                        )
+                );
+
+                return ResponseEntity.ok()
+                        .header("Cache-Control", "no-store")
+                        .body(destinataire);
+
+            } catch (IllegalArgumentException exception) {
+
+                return ResponseEntity.badRequest()
+                        .header("Cache-Control", "no-store")
+                        .body(Map.of(
+                                "erreur",
+                                exception.getMessage()
+                        ));
+            }
+        }
+    }
+
+    /**
+     * Exécution du transfert après vérification obligatoire
+     * du bénéficiaire côté serveur.
+     */
     @PostMapping("/transfert")
     public String envoyerTransfert(
             @RequestParam String destinataire,
@@ -119,42 +228,88 @@ public class ClientController {
             @RequestParam Currency deviseCible,
             @RequestParam String montant,
             Principal principal,
+            HttpSession session,
             Model model) {
 
         String identifiant = destinataire.trim();
         String montantNettoye = montant.trim();
+
         Map<String, Object> saisie = Map.of(
                 "destinataire", identifiant,
                 "deviseSource", deviseSource,
                 "deviseCible", deviseCible,
-                "montant", montantNettoye);
+                "montant", montantNettoye
+        );
 
+        // Vérifier le format du montant.
         if (!montantNettoye.matches("\\d{1,15}(\\.\\d{1,2})?")
                 || new BigDecimal(montantNettoye).signum() <= 0) {
+
             preparerTransfert(principal, model);
             model.addAllAttributes(saisie);
-            model.addAttribute("erreur", "Saisissez un montant supérieur à zéro.");
+
+            model.addAttribute(
+                    "erreur",
+                    "Saisissez un montant supérieur à zéro."
+            );
+
             return "client/transfert";
         }
 
         try {
-            TransactionView tx = transferService.transferer(
+
+            ConfirmationDestinataire confirmation;
+
+            // Récupérer puis consommer la confirmation.
+            synchronized (WebUtils.getSessionMutex(session)) {
+
+                confirmation = (ConfirmationDestinataire)
+                        session.getAttribute("destinataireVerifie");
+
+                // Empêcher la réutilisation de la confirmation.
+                session.removeAttribute("destinataireVerifie");
+            }
+
+            // Vérifier la présence, la validité et le propriétaire
+            // de la confirmation.
+            if (confirmation == null
+                    || !Instant.now().isBefore(
+                            confirmation.expiration())
+                    || !confirmation.expediteurId().equals(
+                            getUtilisateurConnecte(principal).getId())
+                    || !confirmation.identifiant().equals(identifiant)) {
+
+                throw new IllegalArgumentException(
+                        "Veuillez vérifier à nouveau le destinataire."
+                );
+            }
+
+            // Exécuter le transfert avec l'identifiant unique
+            // du bénéficiaire précédemment vérifié.
+            TransactionView tx = transferService.transfererConfirme(
                     principal.getName(),
                     identifiant,
                     deviseSource,
                     deviseCible,
-                    new BigDecimal(montantNettoye));
+                    new BigDecimal(montantNettoye),
+                    confirmation.destinataireId()
+            );
+
             return "redirect:/client/recu/" + tx.id();
+
         } catch (IllegalArgumentException | InvalidRateException exception) {
+
             preparerTransfert(principal, model);
             model.addAllAttributes(saisie);
             model.addAttribute("erreur", exception.getMessage());
+
             return "client/transfert";
         }
     }
 
-    /** Soldes réels, taux de change actifs et paramètres de calcul. */
-    private void preparerTransfert(Principal principal, Model model) {
+    /** Soldes, taux actifs et paramètres de calcul. */
+    private void preparerTransfert(
+            Principal principal, Model model) {
 
         User user = getUtilisateurConnecte(principal);
 
@@ -164,31 +319,49 @@ public class ClientController {
         Map<String, BigDecimal> soldes = new LinkedHashMap<>();
 
         for (Currency devise : Currency.values()) {
+
             soldes.put(
                     devise.name(),
-                    soldesOriginaux.getOrDefault(devise, BigDecimal.ZERO)
+                    soldesOriginaux.getOrDefault(
+                            devise, BigDecimal.ZERO)
             );
         }
 
         model.addAttribute("soldes", soldes);
-        model.addAttribute("taux", exchangeRateService.getRatesInXaf());
 
-        // Taux réellement appliqués pour chaque conversion.
-        model.addAttribute("tauxConversion",
-                exchangeRateService.getTauxConversion());
+        model.addAttribute(
+                "taux",
+                exchangeRateService.getRatesInXaf()
+        );
 
-        model.addAttribute("pctFrais", new BigDecimal("2.5"));
-        model.addAttribute("fraisFixeXaf", new BigDecimal("100"));
-        model.addAttribute("pctTaxe", transferService.getTaxRatePercent());
-        model.addAttribute("pctCommission", transferService.getCommissionRatePercent());
-        model.addAttribute("destinatairesRecents", transferService.getDestinatairesRecents(user.getId()));
+        model.addAttribute(
+                "tauxConversion",
+                exchangeRateService.getTauxConversion()
+        );
+
+        model.addAttribute(
+                "pctFrais", new BigDecimal("2.5"));
+
+        model.addAttribute(
+                "fraisFixeXaf", new BigDecimal("100"));
+
+        model.addAttribute(
+                "pctTaxe",
+                transferService.getTaxRatePercent()
+        );
+
+        model.addAttribute(
+                "pctCommission",
+                transferService.getCommissionRatePercent()
+        );
+
+        model.addAttribute(
+                "destinatairesRecents",
+                transferService.getDestinatairesRecents(user.getId())
+        );
     }
 
-
-    /**
-     * Historique des transactions et des demandes de recharge
-     * appartenant au client connecté.
-     */
+    /** Historique des transactions et des recharges. */
     @GetMapping("/historique")
     public String afficherHistorique(
             @RequestParam(required = false) TransactionType type,
@@ -207,31 +380,32 @@ public class ClientController {
             type = null;
         }
 
-        // Récupérer les transactions sauf en mode recharge.
         var transactions = recharge
-                ? java.util.List.<TransactionView>of()
-                : transferService.getHistorique(user.getId(), type, du, au);
+                ? List.<TransactionView>of()
+                : transferService.getHistorique(
+                        user.getId(), type, du, au);
 
-        // Récupérer les recharges uniquement dans les onglets concernés.
         var recharges = type == null
                 ? rechargeService
                     .consulterMesDemandes(principal.getName())
                     .stream()
                     .filter(demande -> du == null
-                        || !demande.getCreatedAt().toLocalDate().isBefore(du))
+                        || !demande.getCreatedAt()
+                            .toLocalDate().isBefore(du))
                     .filter(demande -> au == null
-                        || !demande.getCreatedAt().toLocalDate().isAfter(au))
+                        || !demande.getCreatedAt()
+                            .toLocalDate().isAfter(au))
                     .toList()
-                : java.util.List.<RechargeRequest>of();
+                : List.<RechargeRequest>of();
 
         model.addAttribute("transactions", transactions);
         model.addAttribute("recharges", recharges);
 
-        // Nombre total d'opérations affichées.
-        model.addAttribute("nombreOperations",
-                transactions.size() + recharges.size());
+        model.addAttribute(
+                "nombreOperations",
+                transactions.size() + recharges.size()
+        );
 
-        // Conserver les filtres sélectionnés.
         model.addAttribute("type", type);
         model.addAttribute("recharge", recharge);
         model.addAttribute("du", du);
@@ -240,25 +414,33 @@ public class ClientController {
         return "client/historique";
     }
 
-
-    /** Reçu d'une transaction (FR-09). */
+    /** Reçu d'une transaction. */
     @GetMapping({"/recu/{id}", "/historique/{id}"})
-    public String afficherRecu(@PathVariable Long id, Principal principal, Model model) {
+    public String afficherRecu(
+            @PathVariable Long id,
+            Principal principal,
+            Model model) {
 
         User user = getUtilisateurConnecte(principal);
-        TransactionView tx = transferService.getRecu(id, user.getId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        TransactionView tx = transferService
+                .getRecu(id, user.getId())
+                .orElseThrow(() ->
+                        new ResponseStatusException(HttpStatus.NOT_FOUND));
+
         model.addAttribute("transaction", tx);
+
         return "client/recu";
     }
 
-    /** Ancien lien sans numéro : renvoie vers l'historique. */
+    /** Redirection vers l'historique. */
     @GetMapping("/recu")
     public String recuSansNumero() {
+
         return "redirect:/client/historique";
     }
 
-    /** API JSON du tableau de bord conservée. */
+    /** API JSON du tableau de bord. */
     @GetMapping("/api/dashboard")
     @ResponseBody
     public Map<String, Object> dashboardApi(Principal principal) {
@@ -271,15 +453,22 @@ public class ClientController {
         resultat.put("id", user.getId());
         resultat.put("fullName", user.getFullName());
         resultat.put("role", user.getRole());
-        resultat.put("soldes",
-                walletService.getSoldes(user.getId()));
+
+        resultat.put(
+                "soldes",
+                walletService.getSoldes(user.getId())
+        );
 
         return resultat;
     }
 
+    /** Récupération de l'utilisateur authentifié. */
     private User getUtilisateurConnecte(Principal principal) {
+
         return userService
                 .rechercherParIdentifiant(principal.getName())
-                .orElseThrow(() -> new IllegalArgumentException("Utilisateur introuvable"));
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Utilisateur introuvable"));
     }
 }
