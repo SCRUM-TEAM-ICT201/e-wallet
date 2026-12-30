@@ -72,7 +72,6 @@
     var erreur = E.controler(p, montant.value, src, dst), c = null;
     courant = null;
     $('solde').textContent = 'Disponible : ' + E.argent(soldes[src], src);
-    $('maximum').hidden = !p.taux[src] || E.maximum(p, soldes[src], src) === 0n;
     $('v-taux').textContent = E.libelleTaux(p, src, dst);
     vider();
     if (erreur) statut('Saisie à corriger', 'refuse');
@@ -105,10 +104,6 @@
       montant.focus();
     });
   });
-  $('maximum').addEventListener('click', function () {
-    montant.value = E.nombre(E.maximum(p, soldes[source.value], source.value), source.value);
-    actualiser();
-  });
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
@@ -131,7 +126,8 @@
       // Le serveur attend un nombre sans espace, avec un point
       montant.value = montant.value.replace(/[\s\u00a0\u202f]/g, '').replace(',', '.');
       window.EWalletUI.occuper(form);
-      form.submit();
+      if (window.animerEnvoi) window.animerEnvoi(function () { form.submit(); });
+      else form.submit();
     });
   });
   addEventListener('pageshow', function () { form.inert = false; actualiser(true); });

@@ -17,7 +17,6 @@ COPY --from=build /app/target/e-wallet-0.0.1-SNAPSHOT.jar app.jar
 
 EXPOSE 8080
 
-ENV SPRING_PROFILES_ACTIVE=demo
 ENV JAVA_OPTS="-XX:+UseSerialGC -Xms128m -Xmx320m -Djava.security.egd=file:/dev/./urandom"
 
 ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar --server.port=${PORT:-8080}"]

@@ -11,7 +11,10 @@
   <script th:src="@{/js/transfert.js}" defer></script>
 
   <section class="bandeau">
-    <svg th:replace="~{illustrations :: transfert}"></svg>
+    <div class="duo" id="duo" aria-live="polite">
+      <div class="tel envoie-tel"><span class="tel-nom" th:text="${utilisateur}">Vous</span><span class="tel-montant" id="duo-debit">—</span></div>
+      <div class="tel recoit-tel"><span class="tel-nom" id="duo-lui" th:text="${destinataire} ?: 'Destinataire'">Destinataire</span><span class="tel-montant" id="duo-credit">—</span></div>
+    </div>
     <div><h1>Envoyer de l'argent</h1><p>À un client ou à un marchand, dans la même devise ou dans une autre. Chaque étape du calcul est affichée.</p></div>
   </section>
   <p class="message-erreur" role="alert" th:if="${erreur}" th:text="${erreur}"></p>
@@ -50,7 +53,6 @@
       </div>
       <div class="sous-champ">
         <p class="aide" id="solde"></p>
-        <button type="button" class="texte-bouton" id="maximum">Tout envoyer</button>
       </div>
       <p class="aide erreur" id="e-montant" role="alert" hidden></p>
 

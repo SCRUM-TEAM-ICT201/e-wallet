@@ -1,5 +1,5 @@
-// Chargé dans <head>, avant l'affichage : applique le thème choisi sans clignotement.
+// Chargé dans <head>, avant l'affichage : thème clair par défaut, ou le choix mémorisé.
+document.documentElement.dataset.theme = 'clair';
 try {
-  var choix = localStorage.getItem('ewallet-theme');
-  if (choix === 'clair' || choix === 'sombre') document.documentElement.dataset.theme = choix;
-} catch (e) { /* stockage indisponible : thème du système */ }
+  if (localStorage.getItem('ewallet-theme') === 'sombre') document.documentElement.dataset.theme = 'sombre';
+} catch (e) { /* stockage indisponible : thème clair */ }
